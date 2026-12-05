@@ -1,0 +1,1224 @@
+/* =====================================================================
+   wedding.css  -  THIẾT KẾ SECTION (file bạn sẽ sửa nhiều nhất)
+
+   Cách dùng:
+     <section class="section section--red"> ... </section>
+     <section class="section section--cream"> ... </section>
+     <section class="section section--wine"> ... </section>
+
+   Mỗi biến thể nền tự đặt 4 biến màu. Mọi thứ bên trong chỉ cần dùng
+   các biến này là tự đổi màu đúng theo nền:
+     --fg      màu chữ chính
+     --fg-soft màu chữ phụ
+     --accent  màu vàng nhấn (đã chọn độ sáng đủ đọc trên từng nền)
+     --line    màu đường kẻ/viền
+   ===================================================================== */
+
+/* ---------- SECTION ---------- */
+.section {
+  position: relative;
+  min-height: var(--app-h, 100svh);
+  /* cao đúng một màn hình điện thoại */
+  padding: var(--pad);
+}
+
+/* section cao theo nội dung, không ép bằng một màn hình */
+.section--auto {
+  min-height: 0;
+}
+
+/* canh giữa nội dung theo chiều dọc và ngang */
+.section--center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* ---------- CHỮ ---------- */
+.script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.heading {
+  font-family: var(--font-editorial);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--fg);
+}
+
+.lead {
+  font-family: var(--font-editorial);
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--fg-soft);
+  text-wrap: balance;
+}
+
+.text {
+  font-size: 0.95rem;
+  color: var(--fg-soft);
+}
+
+/* ---------- ĐƯỜNG KẺ VÀNG MỜ DẦN HAI ĐẦU ---------- */
+.divider {
+  display: block;
+  width: 120px;
+  height: 1px;
+  margin: 18px auto;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+/* ---------- KHUNG VIỀN KÉP (cho ảnh hoặc thẻ nội dung) ---------- */
+.frame {
+  position: relative;
+  padding: 8px;
+  border: 1px solid var(--line);
+}
+
+.frame::before {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--line);
+  content: "";
+  pointer-events: none;
+}
+
+/* ---------- ẢNH ---------- */
+.photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- NÚT ---------- */
+.btn {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 26px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.btn:hover {
+  background: var(--accent);
+  color: var(--bg-solid, var(--red-800));
+}
+
+.btn--gold {
+  border-color: var(--gold-200);
+  background: var(--grad-gold);
+  color: var(--red-900);
+}
+
+.btn--gold:hover {
+  background: var(--gold-100);
+  color: var(--red-900);
+}
+
+/* ---------- TIỆN ÍCH ---------- */
+.stack > * + * {
+  margin-top: var(--gap, 16px);
+}
+
+.center {
+  text-align: center;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Hiện dần khi cuộn tới (tùy chọn): thêm data-reveal vào phần tử bất kỳ.
+   Nếu JS không chạy, nội dung vẫn hiện bình thường. */
+.js [data-reveal] {
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+
+.js [data-reveal].is-in {
+  opacity: 1;
+}
+
+/* =====================================================================
+   SECTION MẪU: xoá hoặc thay bằng thiết kế của bạn
+   ===================================================================== */
+
+.demo-names {
+  font-size: calc(var(--u) * 17);
+}
+
+.demo-names span {
+  display: block;
+}
+
+.demo-date {
+  font-family: var(--font-editorial);
+  font-size: calc(var(--u) * 9);
+  letter-spacing: 0.08em;
+  color: var(--fg);
+}
+
+/* =====================================================================
+   HERO - CHỈ 3 ẢNH DẠNG VIÊN THUỐC, đuôi ảnh tan vào bầu trời đêm đầy sao
+   ===================================================================== */
+.hero {
+  --pad-x: calc(var(--u) * 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--app-h, 100svh);
+  padding: calc(env(safe-area-inset-top, 0px) + var(--u) * 4) 0 calc(env(safe-area-inset-bottom, 0px) + var(--u) * 4);
+  overflow: hidden;
+  color: var(--cream-50);
+}
+
+/* ---------- 3 ẢNH DẠNG VIÊN THUỐC ---------- */
+.hero-trio {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+  gap: calc(var(--u) * 1);
+  padding: 0 var(--pad-x);
+}
+
+.trio {
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+  /* đuôi ảnh tan dần vào nền đêm */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgb(0 0 0 / 55%) 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgb(0 0 0 / 55%) 72%, transparent 100%);
+  animation: img-reveal 1.4s cubic-bezier(0.77, 0, 0.18, 1) 0.4s both;
+}
+
+.trio {
+  --sharp: 70%; /* phần ảnh NÉT chiếm bao nhiêu % khung; phần còn lại là bản mờ của chính ảnh */
+}
+
+/* lớp 1: bản mờ của chính ảnh, phủ kín khung -> phần đuôi dài ra mà vẫn đúng màu ảnh */
+.trio::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -12%;
+  background: var(--img) center / cover no-repeat;
+  filter: blur(22px) saturate(1.15) brightness(0.8);
+}
+
+/* lớp 2: ảnh nét, rộng đủ khung nên lấy được nhiều ảnh hơn; mép trong tan vào lớp mờ */
+.trio img {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: var(--sharp);
+  object-fit: cover;
+  object-position: center center;
+}
+
+/* 2 ảnh bên thấp hơn, ảnh giữa cao hơn */
+.trio--side {
+  --extend: 40px;
+  --blur-up: 25px;
+  --sharp-n: 0.6;
+  margin-top: calc(var(--app-h, 100svh) * 0.08);
+  height: calc(var(--app-h, 100svh) * 0.72 + var(--extend));
+  border-radius: 999px 999px 0 0;
+}
+
+.trio--side img {
+  top: 0;
+  height: calc(var(--app-h, 100svh) * 0.72 * var(--sharp-n) - var(--blur-up));
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+}
+.trio--mid {
+  /* ảnh giữa chỉ thấp hơn hai ảnh bên một chút:
+     mép trên phần ảnh nét = 0.6 - 0.6*0.78 ≈ 13% màn hình (ảnh bên: 8%) */
+  --sharp: 78%;
+  height: calc(var(--app-h, 100svh) * 0.6);
+  border-radius: 0 0 999px 999px;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 45%, rgb(0 0 0 / 55%) 72%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 45%, rgb(0 0 0 / 55%) 72%, transparent 100%);
+  animation-name: img-reveal-up;
+  animation-delay: 0.2s;
+}
+
+.trio--mid img {
+  top: auto;
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(to top, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 72%, transparent 100%);
+}
+
+/* =====================================================================
+   HERO - CỘT SÁNG SAO CHỔI (sau 2 ảnh bên) + CHỮ DỌC + CHỮ KÝ
+   Tất cả là phần tử absolute nằm trong .hero-trio, KHÔNG ảnh hưởng lưới 3 ảnh.
+   --col = chiều rộng 1 cột ảnh, dùng để canh giữa đúng tâm từng ảnh.
+   ===================================================================== */
+.hero-trio {
+  --col: calc((100% - var(--pad-x) * 2 - var(--u) * 2) / 3);
+}
+
+/* ---------- 2 CỘT SÁNG: chiếu thẳng lên từ sau ảnh bên ---------- */
+.beam {
+  position: absolute;
+  z-index: -1; /* nằm SAU ảnh */
+  top: -20%; /* xuất phát từ giữa ảnh, thò lên phía trên */
+  width: calc(var(--col) * 0.55);
+  height: calc(var(--app-h, 100svh) * 0.4);
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgb(160 185 255 / 0%) 0%,
+    rgb(160 185 255 / 30%) 30%,
+    rgb(160 185 255 / 10%) 72%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 50%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 50%, transparent);
+}
+
+.beam--l {
+  left: calc(var(--pad-x) + var(--col) / 2);
+}
+.beam--r {
+  left: calc(100% - var(--pad-x) - var(--col) / 2);
+}
+
+/* lõi sáng mảnh ở tâm */
+.beam::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to top,
+    transparent 0%,
+    rgb(255 255 255 / 85%) 25%,
+    rgb(200 215 255 / 30%) 72%,
+    transparent 100%
+  );
+  box-shadow: 0 0 10px 1px rgb(160 185 255 / 55%);
+}
+
+/* "đầu sao chổi" chạy từ dưới lên, đuôi kéo phía sau */
+.beam::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: calc(var(--u) * 22);
+  margin-left: -1.5px;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fff 0%, rgb(190 208 255 / 40%) 45%, transparent 100%);
+  box-shadow: 0 0 12px 3px rgb(170 195 255 / 70%);
+  opacity: 0;
+  animation: comet-rise 5.5s cubic-bezier(0.35, 0, 0.55, 1) infinite;
+}
+
+.beam--r::after {
+  animation-delay: 2.7s;
+}
+
+.hero-wish {
+  position: absolute;
+  z-index: 3;
+  top: 1.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-hurri, "Hurricane", cursive);
+  font-size: calc(var(--u) * 12);
+  line-height: 0.85;
+  text-align: center;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 0 14px rgb(170 195 255 / 65%);
+  pointer-events: none;
+  animation: fade-in 1.4s ease 2s both;
+}
+
+.hero-wish span {
+  display: block;
+}
+.hero-wish span:first-child {
+  transform: translateX(-4rem);
+}
+.hero-wish span:last-child {
+  transform: translateX(3.6rem) translateY(-1.8rem);
+  font-size: calc(var(--u) * 14);
+  color: var(--gold-100);
+}
+
+.sign {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(var(--app-h, 100svh) * 0.3);
+  font-size: calc(var(--u) * 8);
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 45%);
+  pointer-events: none;
+  animation: fade-in 1.4s ease 2.2s both;
+}
+
+.sign::after {
+  /* nét gạch dưới chữ ký */
+  content: "";
+  display: block;
+  width: 70%;
+  height: 1px;
+  margin: 0.12em auto 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 80%), transparent);
+}
+
+.sign--l {
+  left: calc(var(--pad-x) + var(--col) / 2);
+  transform: translateX(-50%) rotate(-6deg);
+  font-family: "Mr De Haviland", var(--font-hurri, cursive);
+}
+
+.sign--r {
+  left: calc(100% - var(--pad-x) - var(--col) / 2);
+  transform: translateX(-50%) rotate(-5deg);
+  font-family: "Mrs Saint Delafield", var(--font-hurri, cursive);
+}
+
+/* =====================================================================
+   HERO - NGÀY / THÁNG: font chữ ký Mr De Haviland, ở chính giữa phía dưới;
+   ngày nhô lên, tháng thụt xuống; phía trên "Save the Date", phía dưới thứ + câu ngắn
+   ===================================================================== */
+.hero-date {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* kéo lên sát dưới ảnh giữa (phần đuôi mờ của hai ảnh bên vẫn nằm phía sau) */
+  margin-top: calc(var(--app-h, 100svh) * -0.15);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  animation: fade-in 1.4s ease 2.4s both;
+}
+
+/* dòng nhỏ phía trên: ✦ SAVE THE DATE ✦ */
+.hero-date-kicker {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2.5);
+  margin: 0 0 calc(var(--u) * 6);
+  font-family: var(--font-editorial);
+  font-size: calc(var(--u) * 3);
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 78%);
+}
+
+.hero-date-kicker i {
+  font-style: normal;
+  font-size: 0.8em;
+  letter-spacing: 0;
+  color: var(--gold-100);
+  text-shadow: 0 0 8px rgb(255 230 170 / 70%);
+}
+
+/* ngày / tháng font chữ ký Mr De Haviland */
+.hero-date-nums {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 3.5);
+  line-height: 1;
+}
+
+.hero-date .date,
+.hero-date .month {
+  position: relative;
+  font-family: "Mr De Haviland", var(--font-hurri, cursive);
+  font-size: calc(var(--u) * 21);
+  font-style: italic;
+  -webkit-text-stroke: 0.3px currentColor;
+}
+
+/* ---- Ngày / tháng như một chùm sao phát sáng (sáng dịu, không chói) ---- */
+.hero-date .date {
+  color: #f4f7ff;
+  text-shadow:
+    0 0 2px rgb(255 255 255 / 55%),
+    0 0 8px rgb(190 208 255 / 40%),
+    0 0 22px rgb(140 165 255 / 22%);
+  animation: star-breathe 4.2s ease-in-out infinite;
+}
+
+.hero-date .month {
+  text-shadow:
+    0 0 2px rgb(255 245 220 / 55%),
+    0 0 8px rgb(243 226 179 / 38%),
+    0 0 22px rgb(230 195 120 / 20%);
+  animation: star-breathe 4.2s ease-in-out 2.1s infinite;
+}
+
+/* các đốm sao li ti bám quanh con số */
+.hero-date .date::before,
+.hero-date .date::after,
+.hero-date .month::before,
+.hero-date .month::after {
+  content: "";
+  position: absolute;
+  inset: -0.18em -0.22em;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  animation: dust-twinkle 3.4s ease-in-out infinite;
+}
+
+.hero-date .date::before,
+.hero-date .month::before {
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 90%) 0 1.2px, transparent 2px),
+    radial-gradient(circle, rgb(220 230 255 / 80%) 0 0.9px, transparent 1.6px),
+    radial-gradient(circle, rgb(255 255 255 / 85%) 0 1px, transparent 1.8px),
+    radial-gradient(circle, rgb(220 230 255 / 70%) 0 0.8px, transparent 1.4px);
+  background-size: 6px 6px;
+  background-position: 6% 22%, 92% 12%, 78% 86%, 18% 78%;
+}
+
+.hero-date .date::after,
+.hero-date .month::after {
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 80%) 0 0.9px, transparent 1.6px),
+    radial-gradient(circle, rgb(200 215 255 / 75%) 0 1.1px, transparent 1.9px),
+    radial-gradient(circle, rgb(255 255 255 / 70%) 0 0.8px, transparent 1.4px);
+  background-size: 6px 6px;
+  background-position: 48% 4%, 100% 52%, 0% 48%;
+  animation-delay: 1.7s;
+}
+
+/* đốm sao quanh tháng ánh vàng */
+.hero-date .month::before,
+.hero-date .month::after {
+  filter: sepia(0.6) saturate(1.6) hue-rotate(-8deg);
+}
+
+/* quầng sáng rất nhẹ sau cả cụm ngày tháng */
+.hero-date-nums {
+  position: relative;
+}
+
+.hero-date-nums::before {
+  content: "";
+  position: absolute;
+  inset: -30% -18%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgb(140 165 255 / 13%) 0%, rgb(140 165 255 / 5%) 45%, transparent 70%);
+  animation: halo-breathe 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* chạm vào ngày cưới được (để chòm sao trái tim sáng bừng) */
+.hero-date-nums {
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes star-breathe {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+
+@keyframes dust-twinkle {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes halo-breathe {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+/* ngày nhô lên */
+.hero-date .date {
+  transform: translateY(-0.2em);
+}
+
+/* tháng thụt xuống, màu vàng nhạt */
+.hero-date .month {
+  color: var(--gold-100);
+  transform: translateY(0.24em);
+}
+
+/* nét gạch chéo mảnh ngăn ngày / tháng */
+.hero-date .sep {
+  display: block;
+  width: 1px;
+  height: calc(var(--u) * 17);
+  transform: rotate(28deg);
+  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 85%), transparent);
+}
+
+/* dòng chữ phía dưới */
+.hero-date-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 0.6);
+  margin: calc(var(--u) * 4.5) 0 0;
+}
+
+.hero-date-day {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2.5);
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 2.7);
+  font-weight: 400;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--gold-100);
+}
+
+/* gạch mảnh hai bên "CHỦ NHẬT" */
+.hero-date-day::before,
+.hero-date-day::after {
+  content: "";
+  width: calc(var(--u) * 9);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(243 226 179 / 70%));
+}
+
+.hero-date-day::after {
+  background: linear-gradient(90deg, rgb(243 226 179 / 70%), transparent);
+}
+
+.hero-date-line {
+  font-family: var(--font-editorial);
+  font-size: calc(var(--u) * 4.4);
+  font-style: italic;
+  color: rgb(255 255 255 / 80%);
+}
+
+/* =====================================================================
+   HỌA TIẾT CHÒM SAO: các sao nối nét mảnh, nét tự vẽ ra, sao nhấp nháy.
+   Vị trí theo % của hero nên co giãn theo màn hình.
+   ===================================================================== */
+.constellation {
+  position: absolute;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.constellation--tl {
+  left: 3%;
+  top: 2.5%;
+  width: 38%;
+}
+
+.constellation--r {
+  right: 2%;
+  top: 66%;
+  width: 24%;
+}
+
+.constellation--l {
+  left: 4%;
+  top: 72%;
+  width: 13%;
+}
+
+/* trái tim nằm trên dòng "Save the Date" */
+.constellation--heart {
+  z-index: 1;
+  left: 50%;
+  top: calc(var(--u) * -13);
+  width: calc(var(--u) * 13);
+  transform: translateX(-50%);
+}
+
+.c-lines path {
+  fill: none;
+  stroke: rgb(220 230 255 / 50%);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: c-draw 2.6s ease-out 1.6s forwards;
+}
+
+.constellation--heart .c-lines path {
+  stroke: rgb(243 226 179 / 70%);
+  animation-delay: 2.6s;
+}
+
+.c-stars circle {
+  fill: #fff;
+  filter: drop-shadow(0 0 2px rgb(190 210 255 / 90%));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c-twinkle 3.2s ease-in-out var(--d, 0s) infinite;
+}
+
+.constellation--heart .c-stars circle {
+  fill: var(--gold-100);
+  filter: drop-shadow(0 0 2px rgb(255 230 170 / 90%));
+}
+
+@keyframes c-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes c-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.65);
+  }
+}
+
+/* =====================================================================
+   HIỆU ỨNG CHỮ GSAP (assets/js/animation.js)
+   Khi có GSAP (.gsap-on): tắt hiệu ứng hiện chữ bằng CSS, để GSAP lo.
+   ===================================================================== */
+.gsap-on .hero-wish,
+.gsap-on .sign,
+.gsap-on .hero-date {
+  animation: none;
+  opacity: 0;
+}
+
+/* sao băng lướt chéo (animation.js tạo và điều khiển) */
+.shooting-star {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: calc(var(--u) * 26);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0%), rgb(210 222 255 / 70%) 65%, #fff);
+  box-shadow: 0 0 8px 1px rgb(180 200 255 / 50%);
+  transform-origin: right center;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.shooting-star::after {
+  /* đầu sao băng */
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px 2px rgb(200 215 255 / 70%);
+}
+
+/* đốm sáng bung ra khi chạm vào ngày cưới */
+.date-spark {
+  position: absolute;
+  z-index: 4;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgb(200 215 255 / 70%);
+  pointer-events: none;
+}
+
+.date-spark--gold {
+  background: var(--gold-100);
+  box-shadow: 0 0 6px 1px rgb(255 230 170 / 70%);
+}
+
+/* hai gạch mảnh cạnh "CHỦ NHẬT" vươn ra (GSAP chỉnh --rule từ 0 → 1) */
+.hero-date-day::before {
+  transform: scaleX(var(--rule, 1));
+  transform-origin: right center;
+}
+
+.hero-date-day::after {
+  transform: scaleX(var(--rule, 1));
+  transform-origin: left center;
+}
+
+/* ---------- KEYFRAMES ---------- */
+@keyframes img-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes img-reveal-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes comet-rise {
+  0% {
+    transform: translateY(calc(var(--app-h, 100svh) * 1.1));
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trio {
+    animation: none;
+  }
+  .beam::after {
+    animation: none;
+    opacity: 0;
+  }
+  .hero-wish,
+  .sign,
+  .hero-date,
+  .c-stars circle,
+  .hero-date .date,
+  .hero-date .month,
+  .hero-date-nums::before {
+    animation: none;
+  }
+  .hero-date .date::before,
+  .hero-date .date::after,
+  .hero-date .month::before,
+  .hero-date .month::after {
+    animation: none;
+  }
+  .c-lines path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* =====================================================================
+   GIỚI THIỆU CÔ DÂU CHÚ RỂ — bố cục tạp chí
+   Nền trong suốt: dùng chung nền trời đêm có sao của trang.
+   Hai ảnh dọc bo góc xếp so le; cạnh mỗi ảnh là một "mục từ điển":
+   tên (serif lớn) · phiên âm · gạch mảnh · lời tỏ tình.
+   ===================================================================== */
+.introduce {
+  position: relative;
+  padding: calc(var(--u) * 20) calc(var(--u) * 6) calc(var(--u) * 22);
+}
+
+.intro-head {
+  text-align: center;
+  margin-bottom: calc(var(--u) * 12);
+}
+
+.intro-kicker {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 2.6);
+  font-weight: 400;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 72%);
+}
+
+.intro-kicker i {
+  margin: 0 0.9em;
+  font-style: normal;
+  color: var(--gold-100);
+  text-shadow: 0 0 8px rgb(255 230 170 / 70%);
+}
+
+/* ---------- hàng ảnh + chữ ---------- */
+.intro-row {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: calc(var(--u) * 5);
+}
+
+.intro-row--groom {
+  grid-template-columns: 54% 1fr;
+}
+
+.intro-row--bride {
+  grid-template-columns: 1fr 50%;
+  /* đẩy lên đè nhẹ dưới khối 1 cho so le như ảnh mẫu */
+  margin-top: calc(var(--u) * -4);
+}
+
+.intro-photo {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  border-radius: calc(var(--u) * 3);
+  overflow: hidden;
+  box-shadow: 0 20px 44px rgb(0 0 0 / 45%), 0 0 0 1px rgb(243 226 179 / 18%);
+}
+
+.intro-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.intro-row--bride .intro-photo {
+  margin-top: calc(var(--u) * 16);
+}
+
+/* mảng nền mờ phía sau chữ ở khối 2 (thay cho ô trắng trong ảnh mẫu) */
+.intro-panel {
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--u) * -6);
+  right: 30%;
+  top: calc(var(--u) * 8);
+  bottom: calc(var(--u) * -10);
+  background: linear-gradient(160deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 3%));
+  border-top: 1px solid rgb(243 226 179 / 18%);
+  border-right: 1px solid rgb(243 226 179 / 10%);
+}
+
+/* ---------- "mục từ điển" ---------- */
+.intro-entry {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+}
+
+.intro-row--groom .intro-entry {
+  padding-bottom: calc(var(--u) * 14);
+}
+
+.intro-row--bride .intro-entry {
+  padding: calc(var(--u) * 10) 0 0 calc(var(--u) * 1);
+}
+
+.intro-word {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  font-size: calc(var(--u) * 8.4);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow: 0 0 14px rgb(190 208 255 / 25%);
+}
+
+.intro-phon {
+  margin: calc(var(--u) * 1.4) 0 0;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: calc(var(--u) * 3.6);
+  color: var(--gold-100);
+}
+
+.intro-phon span {
+  color: rgb(255 255 255 / 55%);
+}
+
+.intro-rule {
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin: calc(var(--u) * 3) 0;
+  background: linear-gradient(90deg, rgb(255 255 255 / 55%), rgb(255 255 255 / 0%));
+}
+
+.intro-def {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: calc(var(--u) * 4);
+  line-height: 1.55;
+  color: rgb(255 255 255 / 82%);
+}
+
+/* =====================================================================
+   ALBUM — lưới 3×3 như ảnh mẫu, ô giữa là chữ "Save the Date".
+   Nền trong suốt: dùng chung nền trời đêm có sao của trang.
+   ===================================================================== */
+.album {
+  position: relative;
+  padding: calc(var(--u) * 16) calc(var(--u) * 4) calc(var(--u) * 20);
+}
+
+.album-kicker {
+  margin: 0 0 calc(var(--u) * 8);
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 2.6);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 72%);
+}
+
+.album-kicker i {
+  margin: 0 0.9em;
+  font-style: normal;
+  color: var(--gold-100);
+  text-shadow: 0 0 8px rgb(255 230 170 / 70%);
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--u) * 1.6);
+  perspective: 1200px;
+}
+
+.album-tile {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 0;
+  background: #121a30;
+  cursor: zoom-in;
+  transform-style: preserve-3d;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.album-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+/* viền sáng mảnh khi rê chuột */
+.album-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px rgb(243 226 179 / 0%);
+  transition: box-shadow 0.4s ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .album-tile:hover::after {
+    box-shadow: inset 0 0 0 1px rgb(243 226 179 / 70%);
+  }
+}
+
+/* ô giữa: chữ viết tay "Save the Date" */
+.album-center {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 3;
+  background: rgb(255 255 255 / 4%);
+  box-shadow: inset 0 0 0 1px rgb(243 226 179 / 14%);
+}
+
+.album-std {
+  font-family: "Mr De Haviland", var(--font-hurri, cursive);
+  font-size: calc(var(--u) * 10);
+  line-height: 0.95;
+  text-align: center;
+  color: #fff;
+  transform: rotate(-8deg);
+  text-shadow: 0 0 2px rgb(255 255 255 / 50%), 0 0 12px rgb(190 208 255 / 35%);
+}
+
+.album-hint {
+  margin: calc(var(--u) * 6) 0 0;
+  text-align: center;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: calc(var(--u) * 3.6);
+  color: rgb(255 255 255 / 60%);
+}
+
+/* =====================================================================
+   TRÌNH XEM ẢNH LỚN — slider thẻ chạy vòng vô tận
+   ảnh đang xem to ở giữa, các ảnh còn lại xếp hai bên nhỏ dần
+   ===================================================================== */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: rgb(5 8 18 / 94%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.viewer[hidden] {
+  display: none;
+}
+
+.viewer-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  perspective: 1400px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.viewer-stage:active {
+  cursor: grabbing;
+}
+
+.viewer-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(62vw, 320px);
+  aspect-ratio: 2 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #121a30;
+  box-shadow: 0 30px 60px rgb(0 0 0 / 55%);
+  will-change: transform, opacity;
+}
+
+.viewer-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.viewer-card.is-active {
+  box-shadow: 0 30px 70px rgb(0 0 0 / 60%), 0 0 0 1px rgb(243 226 179 / 55%), 0 0 40px rgb(140 165 255 / 20%);
+}
+
+.viewer-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 10px);
+  right: 14px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.viewer-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  padding: 14px 0 calc(env(safe-area-inset-bottom) + 22px);
+  color: rgb(255 255 255 / 80%);
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0.3em;
+}
+
+.viewer-count b {
+  font-weight: 500;
+  color: var(--gold-100);
+}
+
+.viewer-nav {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body.viewer-open {
+  overflow: hidden;
+}

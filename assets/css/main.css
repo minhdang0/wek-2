@@ -1,0 +1,293 @@
+/* =====================================================================
+   main.css  -  NỀN TẢNG (ít khi phải sửa)
+   1. Bảng màu: ĐỎ CƯỚI (chính) + KEM & VÀNG KEM (phụ)
+   2. Reset
+   3. Khung trang: giữ nguyên bố cục, không giật khi cuộn trên mobile
+   Phần thiết kế từng section nằm ở wedding.css
+   ===================================================================== */
+
+:root {
+  /* ---------- ĐỎ CƯỚI (màu chính) ---------- */
+  --red-500: #bf2b2f; /* đỏ sáng, điểm nhấn nhỏ */
+  --red-600: #a4161a; /* đỏ thiệp cưới */
+  --red-700: #8b1015; /* đỏ đậm vừa */
+  --red-800: #6d0b10; /* đỏ đậm, cuối gradient */
+  --red-900: #4e0707; /* đỏ rượu vang, nền hai bên khi xem máy tính */
+
+  /* ---------- KEM (màu phụ 1) ---------- */
+  --cream-50: #fffaf2;
+  --cream-100: #fbf6ec; /* kem chính */
+  --cream-200: #f4e9d8; /* kem đậm, nền xen kẽ */
+  --cream-300: #e9d9bf; /* viền, đường kẻ trên nền kem */
+
+  /* ---------- VÀNG KEM / CHAMPAGNE (màu phụ 2) ---------- */
+  --gold-50: #fbf3dc; /* chữ vàng kem trên ảnh tối */
+  --gold-100: #f3e2b3; /* champagne sáng */
+  --gold-200: #e6cb86; /* vàng nhạt, chữ nhấn trên nền đỏ */
+  --gold-300: #d4af5a; /* vàng chính */
+  --gold-400: #bf953f; /* vàng cổ điển */
+  --gold-500: #a67c2e; /* vàng đậm, chỉ cho chữ LỚN trên nền kem */
+  --gold-600: #8a6420; /* vàng đồng, dùng cho chữ NHỎ trên nền kem */
+
+  /* ---------- CHỮ ---------- */
+  --ink: #2a1408; /* nâu đen, chữ thân trên nền kem */
+  --ink-soft: #7a5a47;
+
+  /* ---------- GRADIENT ---------- */
+  --grad-red: linear-gradient(180deg, var(--red-600) 0%, var(--red-800) 100%);
+  --grad-red-deep: linear-gradient(180deg, var(--red-800) 0%, var(--red-900) 100%);
+  --grad-cream: linear-gradient(180deg, var(--cream-100) 0%, var(--cream-200) 100%);
+  --grad-gold: linear-gradient(135deg, var(--gold-100) 0%, var(--gold-300) 55%, var(--gold-500) 100%);
+
+  /* ---------- PHÔNG CHỮ ---------- */
+  --font-body: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Corinthia", cursive;
+  --font-condensed: "Antonio", sans-serif;
+  --font-arsenal: var(--font-body);
+  --font-hurri: "Hurricane", cursive;
+
+  /* ---------- KHUNG TRANG ---------- */
+  --maxw: 430px; /* chiều rộng thiệp */
+  --pad: clamp(22px, 6vw, 40px); /* lề trái/phải của mọi section */
+  /* 1u = 1% chiều rộng khung thiệp. Dùng để chữ/ảnh co giãn đúng tỉ lệ
+     trên mọi điện thoại, ví dụ: font-size: calc(var(--u) * 9); */
+  --w: min(100vw, var(--maxw));
+  --u: calc(var(--w) / 100);
+  /* --app-h = chiều cao màn hình điện thoại, do invitation.js đặt */
+  --text-font-special: "Great Vibes", cursive;
+
+  /* ---------- NỀN ĐÊM SAO (toàn trang) ---------- */
+  --night-1: #070b16;
+  --night-2: #0e1528;
+  --night-3: #151d38;
+}
+
+@media (min-width: 700px) {
+  :root {
+    --maxw: 480px;
+  }
+}
+
+/* ---------- RESET ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%; /* không tự phóng chữ khi xoay ngang */
+  text-size-adjust: 100%;
+  background: var(--night-1);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--night-1); /* hai bên khi xem trên máy tính */
+  background-image: linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 50%, var(--night-3) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  color: var(--cream-100);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+@supports (overflow: clip) {
+  body {
+    overflow-x: clip;
+  }
+}
+
+figure,
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+a,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+/* section trong suốt để thấy nền đêm sao của .page */
+section {
+  background: transparent !important;
+}
+:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 3px;
+}
+
+/* ---------- KHUNG TRANG ---------- */
+.page {
+  width: 100%;
+  max-width: var(--maxw);
+  min-height: 100vh;
+  margin: 0 auto;
+  overflow-x: clip; /* không cho gì tràn ngang làm khung bị kéo/lệch */
+  position: relative;
+  /* sao nhỏ đứng yên, lát gạch 260px (nền đêm gradient nằm ở body) */
+  background-image:
+    radial-gradient(1px 1px at 13% 47%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 48% 96%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 88% 35%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 89% 77%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(1px 1px at 63% 11%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 71% 19%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 17% 88%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 65% 36%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 4% 94%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 44% 85%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 27% 31%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 27% 42%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(1px 1px at 46% 58%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 20% 3%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 16% 61%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(1px 1px at 34% 52%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 86% 8%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(1px 1px at 7% 12%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(1px 1px at 74% 89%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 61% 51%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 10% 26%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 66% 77%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 94% 24%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(1px 1px at 41% 43%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 52% 31%, rgb(255 255 255 / 70%) 40%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 76% 28%, rgb(255 255 255 / 70%) 40%, transparent 100%);
+  background-size: 260px 260px;
+  background-repeat: repeat;
+}
+
+/* ---------- SAO: 2 lớp lát gạch, kích thước lệch nhau nên không lộ lặp, nhấp nháy lệch nhịp ---------- */
+.page::before,
+.page::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background-repeat: repeat;
+}
+
+.page::before {
+  background-size: 320px 320px;
+  background-image:
+    radial-gradient(1px 1px at 33% 17%, #fff 40%, transparent 100%),
+    radial-gradient(1px 1px at 80% 12%, #fff 40%, transparent 100%),
+    radial-gradient(1px 1px at 7% 44%, #fff 40%, transparent 100%),
+    radial-gradient(1px 1px at 24% 62%, #fff 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 8% 24%, #fff 40%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 42% 54%, #fff 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 70% 56%, #fff 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 46% 31%, #fff 40%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 19% 35%, #fff 40%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 7% 66%, #fff 40%, transparent 100%),
+    radial-gradient(1px 1px at 58% 46%, #fff 40%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 64% 96%, #fff 40%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 36% 91%, #fff 40%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 72% 40%, #fff 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 4% 81%, #fff 40%, transparent 100%),
+    radial-gradient(1px 1px at 84% 92%, #fff 40%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 88% 76%, #fff 40%, transparent 100%),
+    radial-gradient(1px 1px at 63% 9%, #fff 40%, transparent 100%);
+  animation: twinkle 4.2s ease-in-out infinite alternate;
+}
+
+.page::after {
+  background-size: 470px 470px;
+  background-image:
+    radial-gradient(2px 2px at 44% 13%, #fff 40%, transparent 100%),
+    radial-gradient(2px 2px at 13% 56%, #fff 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 92% 61%, #fff 40%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 61% 17%, #dfe6ff 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 60% 48%, #dfe6ff 40%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 13% 35%, #dfe6ff 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 81% 18%, #fff 40%, transparent 100%),
+    radial-gradient(2px 2px at 95% 84%, #dfe6ff 40%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 52% 88%, #fff 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 79% 96%, #fff 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 80% 73%, #fff 40%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 6% 6%, #dfe6ff 40%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 27% 68%, #dfe6ff 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 36% 95%, #fff 40%, transparent 100%);
+  animation: twinkle 6.5s ease-in-out 1.6s infinite alternate;
+}
+
+/* nội dung nằm trên lớp sao */
+.page > section {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 700px) {
+  .page {
+    box-shadow: 0 0 60px rgb(0 0 0 / 35%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page::before,
+  .page::after {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
