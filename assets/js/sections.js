@@ -20,7 +20,12 @@
      ================================================================== */
   function setupOpener(data) {
     const op = $("#opener");
-    const done = () => window.__resolveOpener && window.__resolveOpener();
+    let doneCalled = false;
+    const done = () => {
+      if (doneCalled) return;
+      doneCalled = true;
+      if (window.__resolveOpener) window.__resolveOpener();
+    };
     if (!op) return done();
 
     // tên khách mời: thiep.html?to=Anh%20Minh
@@ -77,6 +82,8 @@
         .add(() => fairyland(op), 1.05)
         .to(".op-paper", { opacity: 0, duration: 0.8, ease: "power2.inOut" }, 1.2)
         .to(op, { backgroundColor: "rgba(0,0,0,0)", duration: 0.9 }, 2.6)
+        // chữ hero bắt đầu chạy ngay khi thiệp đang hiện ra (không chờ màn mở biến mất hẳn)
+        .add(done, 2.75)
         // thiệp chính hiện ra từ trong sương sáng, thu nhẹ về đúng chỗ
         .fromTo(
           page,

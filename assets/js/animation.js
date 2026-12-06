@@ -145,7 +145,8 @@
     // hiện lại các khối mà CSS đang ẩn chờ GSAP
     gsap.set([".hero-wish", ".sign", ".hero-date"], { opacity: 1 });
 
-    const tl = gsap.timeline({ delay: 1.2, defaults: { ease: "power3.out" } });
+    // chạy nhanh hơn 1 chút (timeScale) và gần như ngay khi thiệp hiện ra
+    const tl = gsap.timeline({ delay: 0.15, defaults: { ease: "power3.out" } }).timeScale(1.3);
 
     // 1. We Got Married
     if (wish[0]) tl.add(stardust(wish[0], { each: 0.07 }), 0);
