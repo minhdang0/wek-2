@@ -73,24 +73,42 @@
         </symbol>
     </svg>
 
-    <!-- ═════════ MÀN MỞ THIỆP: phong bì giấy dập nổi hoạ tiết vũ trụ + dấu sáp kem ═════════
+    <!-- ═════════ MÀN MỞ THIỆP: phong bì 4 vạt giấy dập nổi hoạ tiết vũ trụ + dấu sáp kem ═════════
+         Chạm dấu sáp → 4 vạt tách ra 4 phía, rồi bay xuyên qua các đám tinh vân (assets/img/nebula-1..3.webp) vào thiệp chính.
          Tên khách mời: thêm ?to=Tên vào cuối link (vd: index.html?to=Anh%20Minh) -->
     <div class="opener" id="opener">
         <div class="op-paper" aria-hidden="true"></div>
-        <div class="op-flap op-flap--top" aria-hidden="true"><span></span></div>
-        <div class="op-flap op-flap--bot" aria-hidden="true"><span></span></div>
 
-        <div class="op-head">
-            <p class="op-kicker">Wedding Invitation</p>
-            <p class="op-names">
-                <span data-wedding="couple.groom.name">Phùng Vinh</span>
-                <i>&amp;</i>
-                <span data-wedding="couple.bride.name">Phương Nhung</span>
-            </p>
-            <p class="op-date" data-wedding="couple.dateDisplay">25 · 11 · 2026</p>
+        <!-- 4 vạt giấy dập nổi -->
+        <div class="op-flap op-flap--l" aria-hidden="true"><div class="op-face"></div></div>
+        <div class="op-flap op-flap--r" aria-hidden="true"><div class="op-face"></div></div>
+        <div class="op-flap op-flap--b">
+            <div class="op-face">
+                <div class="op-foot">
+                    <p class="op-guest" id="op-guest" hidden>Thân mời <b></b></p>
+                    <p class="op-hint">Chạm vào dấu sáp để mở thiệp</p>
+                </div>
+            </div>
+        </div>
+        <div class="op-flap op-flap--t">
+            <div class="op-face">
+                <div class="op-head">
+                    <p class="op-kicker">Wedding Invitation</p>
+                    <p class="op-names">
+                        <span data-wedding="couple.groom.name">Phùng Vinh</span>
+                        <i>&amp;</i>
+                        <span data-wedding="couple.bride.name">Phương Nhung</span>
+                    </p>
+                    <p class="op-date" data-wedding="couple.dateDisplay">25 · 11 · 2026</p>
+                </div>
+            </div>
+            
         </div>
 
-        <!-- Dấu sáp: muốn dùng ảnh dấu thật thì thay cả thẻ <svg> bằng <img src="..."> -->
+        <!-- hiệu ứng bay xuyên tinh vân khi mở thiệp (sections.js vẽ) -->
+        <canvas class="op-swirl" aria-hidden="true"></canvas>
+
+        <!-- Dấu sáp: muốn dùng ảnh dấu thật thì thay cả thẻ <svg> bên trong bằng <img src="..."> -->
         <button class="op-seal" id="op-open" type="button" aria-label="Chạm vào dấu sáp để mở thiệp">
             <svg viewBox="0 0 120 120" aria-hidden="true">
                 <defs>
@@ -120,11 +138,6 @@
                 </g>
             </svg>
         </button>
-
-        <div class="op-foot">
-            <p class="op-guest" id="op-guest" hidden>Thân mời <b></b></p>
-            <p class="op-hint">Chạm vào dấu sáp để mở thiệp</p>
-        </div>
     </div>
 
     <!-- Nhạc nền: music.audio trong wedding.json -->

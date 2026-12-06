@@ -1801,74 +1801,120 @@ html.is-locked body {
 }
 
 /* =====================================================================
-   MÀN MỞ THIỆP — phong bì giấy dập nổi hoạ tiết vũ trụ + dấu sáp kem
-   (giấy chàm tím đêm, hai vạt chéo giao nhau ở dấu sáp)
+   MÀN MỞ THIỆP — phong bì 4 vạt giấy dập nổi hoạ tiết vũ trụ + dấu sáp kem
+   Mỗi vạt là 1 tam giác giấy có 2 mặt; khi mở, vạt bóc lên theo trục mép ngoài.
    ===================================================================== */
 .opener {
   --env: #1c1a3d; /* màu giấy phong bì */
-  --env-dark: #151331;
+  --env-dark: #141230;
+  --tip-y: 54%; /* điểm giao 4 vạt (nơi đặt dấu sáp) */
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
   color: var(--cream-50);
   text-align: center;
-  background: var(--env-dark);
+  background: #0b0a1e;
 }
 
-/* giấy nền + hoạ tiết vũ trụ dập nổi */
-.op-paper,
-.op-flap span {
+/* lòng phong bì (lộ ra sau khi bóc) */
+.op-paper {
   position: absolute;
   inset: 0;
-  background:
-    url("../img/cosmos-emboss.svg") 0 0 / 300px 300px,
-    radial-gradient(ellipse at 50% 45%, #26234f 0%, var(--env) 45%, var(--env-dark) 100%);
+  background: radial-gradient(ellipse at 50% 50%, #2a2760 0%, #121029 70%);
 }
 
-/* hai vạt phong bì: tam giác trên + tam giác dưới, đổ bóng lên giấy nền */
 .op-flap {
   position: absolute;
+  will-change: transform;
+  /* bóng đổ quanh vạt: nằm ở lớp bọc nên không bị clip-path cắt mất */
+  filter: drop-shadow(0 4px 8px rgb(4 3 14 / 50%)) drop-shadow(0 0 1px rgb(169 163 214 / 30%));
+}
+
+.op-face {
+  position: absolute;
+  inset: 0;
+}
+
+/* mặt ngoài: giấy dập nổi hoạ tiết vũ trụ */
+.op-face {
+  clip-path: var(--front);
+  background:
+    var(--shade, none),
+    url("../img/cosmos-emboss.svg") var(--pat, 0 0) / 300px 300px,
+    radial-gradient(ellipse at 50% 50%, #27245a 0%, var(--env) 50%, var(--env-dark) 100%);
+}
+
+/* ---- vạt TRÊN (lớp cao nhất) ---- */
+.op-flap--t {
+  z-index: 4;
+  top: 0;
   left: 0;
   right: 0;
-  z-index: 1;
-  filter: drop-shadow(0 6px 10px rgb(4 3 14 / 70%)) drop-shadow(0 0 1px rgb(169 163 214 / 35%));
-  will-change: transform;
+  height: var(--tip-y);
+  --front: polygon(-1% 0, 101% 0, 50% 100%);
 }
 
-.op-flap--top {
-  top: 0;
-  height: 54%;
+.op-flap--t .op-face {
+  --pat: 37px 23px;
+  --shade: linear-gradient(rgb(255 255 255 / 4%), transparent 40%, rgb(0 0 0 / 22%));
 }
 
-.op-flap--top span {
-  clip-path: polygon(6% 0, 94% 0, 50% 100%);
-  background-position: 37px 23px, 0 0;
-}
-
-.op-flap--bot {
+/* ---- vạt DƯỚI ---- */
+.op-flap--b {
+  z-index: 3;
   bottom: 0;
-  height: 54%;
-  filter: drop-shadow(0 -5px 9px rgb(4 3 14 / 65%)) drop-shadow(0 0 1px rgb(169 163 214 / 35%));
+  left: 0;
+  right: 0;
+  height: calc(100% - var(--tip-y) + 8%);
+  --front: polygon(50% 0, 101% 100%, -1% 100%);
 }
 
-.op-flap--bot span {
-  clip-path: polygon(50% 0, 88% 100%, 12% 100%);
-  background-position: 151px 97px, 0 0;
+.op-flap--b .op-face {
+  --pat: 151px 97px;
+  --shade: linear-gradient(rgb(0 0 0 / 20%), transparent 45%);
 }
 
-/* chữ dập chìm (letterpress) trên vạt trên */
+/* ---- vạt TRÁI / PHẢI (nằm dưới cùng, tối hơn một chút) ---- */
+.op-flap--l,
+.op-flap--r {
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 58%;
+}
+
+.op-flap--l {
+  left: 0;
+  --front: polygon(0 -1%, 100% var(--tip-y), 0 101%);
+}
+
+.op-flap--r {
+  right: 0;
+  --front: polygon(100% -1%, 100% 101%, 0 var(--tip-y));
+}
+
+.op-flap--l .op-face {
+  --pat: 91px 160px;
+  --shade: linear-gradient(90deg, transparent 40%, rgb(0 0 0 / 30%));
+}
+
+.op-flap--r .op-face {
+  --pat: 211px 49px;
+  --shade: linear-gradient(270deg, transparent 40%, rgb(0 0 0 / 30%));
+}
+
+/* ---- chữ (in trên vạt nên trượt theo vạt) ---- */
 .op-head,
 .op-foot {
   position: absolute;
   left: 0;
   right: 0;
-  z-index: 3;
   padding: 0 calc(var(--u) * 10);
 }
 
 .op-head {
-  top: calc(env(safe-area-inset-top, 0px) + 8svh);
+  top: calc(env(safe-area-inset-top, 0px) + 7svh);
 }
 
 .op-foot {
@@ -1895,9 +1941,9 @@ html.is-locked body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: calc(var(--u) * 3) !important;
+  margin-top: calc(var(--u) * 2.5) !important;
   font-family: "Mr De Haviland", var(--font-hurri, cursive);
-  font-size: calc(var(--u) * 12);
+  font-size: calc(var(--u) * 11);
   line-height: 1.05;
   color: #f2eee6;
   text-shadow: 0 1px 0 rgb(0 0 0 / 55%), 0 0 14px rgb(190 200 255 / 25%);
@@ -1910,7 +1956,7 @@ html.is-locked body {
 }
 
 .op-date {
-  margin-top: calc(var(--u) * 3) !important;
+  margin-top: calc(var(--u) * 2.5) !important;
   color: var(--gold-100);
 }
 
@@ -1938,12 +1984,12 @@ html.is-locked body {
   50% { opacity: 1; }
 }
 
-/* dấu sáp kem ở giao điểm hai vạt */
+/* dấu sáp kem ở giao điểm 4 vạt */
 .op-seal {
   position: absolute;
-  z-index: 4;
+  z-index: 6;
   left: 50%;
-  top: 54%;
+  top: var(--tip-y);
   width: calc(var(--u) * 34);
   height: calc(var(--u) * 34);
   margin: calc(var(--u) * -17) 0 0 calc(var(--u) * -17);
@@ -1967,20 +2013,20 @@ html.is-locked body {
   outline-offset: 6px;
 }
 
-/* khi không có GSAP: mở bằng CSS */
+/* tinh vân bay qua (vẽ khi mở thiệp) */
+.op-swirl {
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* nằm trên lòng phong bì nhưng DƯỚI 4 vạt: vạt mở ra mới thấy */
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* khi không có GSAP: mờ dần */
 .opener.is-open {
   opacity: 0;
-  transition: opacity 0.6s ease 0.3s;
-}
-
-.opener.is-open .op-flap--top {
-  transform: translateY(-100%);
-  transition: transform 0.7s ease;
-}
-
-.opener.is-open .op-flap--bot {
-  transform: translateY(100%);
-  transition: transform 0.7s ease;
+  transition: opacity 0.6s ease;
 }
 
 /* =====================================================================

@@ -33,6 +33,13 @@
 
     document.documentElement.classList.add("is-locked");
     const btn = $("#op-open");
+    // nạp sẵn ảnh tinh vân cho hiệu ứng mở thiệp
+    const NEBULA = ["nebula-1", "nebula-2", "nebula-3"].map((n) => {
+      const im = new Image();
+      im.decoding = "async";
+      im.src = `./assets/img/${n}.webp`;
+      return im;
+    });
     let opened = false;
     let introTl = null;
 
@@ -54,17 +61,147 @@
       }
       if (introTl) introTl.kill();
       gsap.killTweensOf(".op-seal");
+      const page = $(".page");
       gsap
         .timeline({ onComplete: finish })
-        .to(".op-head, .op-foot", { opacity: 0, y: (i) => (i ? 16 : -16), duration: 0.45, ease: "power2.in" })
-        // dấu sáp nhấn xuống rồi vỡ đôi bay đi
-        .to(".op-seal", { scale: 0.9, duration: 0.15, ease: "power1.in" }, 0)
-        .to(".op-seal", { scale: 1.35, opacity: 0, rotate: 25, duration: 0.55, ease: "power2.out" }, 0.15)
-        // hai vạt phong bì tách ra trên / dưới
-        .to(".op-flap--top", { yPercent: -102, duration: 1.2, ease: "power3.inOut" }, 0.35)
-        .to(".op-flap--bot", { yPercent: 102, duration: 1.2, ease: "power3.inOut" }, 0.35)
-        .to(".op-paper", { scale: 1.12, opacity: 0, duration: 1.1, ease: "power2.inOut" }, 0.75)
-        .to(op, { backgroundColor: "rgba(0,0,0,0)", duration: 0.6 }, 1.1);
+        // dấu sáp nhấn xuống rồi bung ra
+        .to(".op-seal", { scale: 0.9, duration: 0.15, ease: "power1.in" })
+        .to(".op-seal", { scale: 1.35, opacity: 0, rotate: 25, duration: 0.5, ease: "power2.out" })
+        // 4 vạt tách ra 4 phía (như lúc đầu: trên lên, dưới xuống, trái sang trái, phải sang phải)
+        .to(".op-flap--t", { yPercent: -104, duration: 1.15, ease: "power3.inOut" }, 0.35)
+        .to(".op-flap--b", { yPercent: 104, duration: 1.15, ease: "power3.inOut" }, 0.35)
+        .to(".op-flap--l", { xPercent: -104, duration: 1.15, ease: "power3.inOut" }, 0.45)
+        .to(".op-flap--r", { xPercent: 104, duration: 1.15, ease: "power3.inOut" }, 0.45)
+        // bay xuyên qua tinh vân: mây sắc màu và bụi sao lướt qua như lạc vào chốn tiên cảnh
+        // (lớp tinh vân nằm SAU các vạt, chỉ bắt đầu bay khi vạt đã tách gần hết)
+        .add(() => fairyland(op), 1.05)
+        .to(".op-paper", { opacity: 0, duration: 0.8, ease: "power2.inOut" }, 1.2)
+        .to(op, { backgroundColor: "rgba(0,0,0,0)", duration: 0.9 }, 2.6)
+        // thiệp chính hiện ra từ trong sương sáng, thu nhẹ về đúng chỗ
+        .fromTo(
+          page,
+          { scale: 1.12, opacity: 0, filter: "blur(14px) brightness(1.5)", transformOrigin: "50% 50vh" },
+          { scale: 1, opacity: 1, filter: "blur(0px) brightness(1)", duration: 1.8, ease: "expo.out", clearProps: "transform,filter,opacity" },
+          2.35,
+        );
+    }
+
+    /* CHỐN TIÊN CẢNH: "máy quay" bay về phía trước xuyên qua các đám tinh vân (ảnh nebula-1..3.webp)
+       và bụi sao; mây lớn dần, lướt qua hai bên rồi tan, cuối cùng là một luồng sáng dịu mở ra thiệp. */
+    function fairyland(host) {
+      const cv = $(".op-swirl", host);
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const W = cv.clientWidth;
+      const H = cv.clientHeight;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cx = W / 2;
+      const cy = H * 0.52;
+      const rnd = (a, b) => a + Math.random() * (b - a);
+
+      const starImg = (() => {
+        const c = document.createElement("canvas");
+        c.width = c.height = 32;
+        const g = c.getContext("2d");
+        const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+        gr.addColorStop(0, "rgba(255,255,255,1)");
+        gr.addColorStop(0.2, "rgba(240,235,255,0.8)");
+        gr.addColorStop(0.5, "rgba(220,210,255,0.15)");
+        gr.addColorStop(1, "rgba(220,210,255,0)");
+        g.fillStyle = gr;
+        g.fillRect(0, 0, 32, 32);
+        return c;
+      })();
+
+      // vật thể trong không gian 3D: x, y (đơn vị màn hình), z (độ sâu, nhỏ = gần)
+      const F = Math.min(W, H) * 0.9; // tiêu cự
+      // các lớp tinh vân (ảnh thật, nạp sẵn từ lúc hiện cổng) đặt ở nhiều độ sâu khác nhau
+      const clouds = [];
+      for (let i = 0; i < 9; i++) {
+        const ang = rnd(0, Math.PI * 2);
+        const rad = i < 2 ? rnd(0, 0.15) * W : rnd(0.2, 0.75) * W;
+        clouds.push({
+          x: Math.cos(ang) * rad,
+          y: Math.sin(ang) * rad * 1.3,
+          z: 1.1 + i * 0.62 + rnd(-0.2, 0.2),
+          size: rnd(1.6, 2.4) * W,
+          img: NEBULA[i % NEBULA.length],
+          rot: rnd(0, Math.PI * 2),
+          spin: rnd(-0.25, 0.25),
+        });
+      }
+      const dust = [];
+      for (let i = 0; i < 260; i++) {
+        const ang = rnd(0, Math.PI * 2);
+        const rad = Math.pow(Math.random(), 0.6) * W * 1.3;
+        dust.push({ x: Math.cos(ang) * rad, y: Math.sin(ang) * rad, z: rnd(0.4, 6), s: rnd(1.5, 4), gold: Math.random() < 0.25 });
+      }
+
+      const st = { p: 0 };
+      gsap.to(st, {
+        p: 1,
+        duration: 2.7,
+        ease: "power1.inOut",
+        onUpdate() {
+          const p = st.p;
+          const travel = p * 5.2; // quãng đường "máy quay" đã bay
+          ctx.clearRect(0, 0, W, H);
+
+          // tinh vân: càng gần càng to, lướt ra ngoài rồi tan (pha sáng kiểu "screen" cho giống khí phát quang)
+          ctx.globalCompositeOperation = "screen";
+          for (const c of clouds) {
+            const z = c.z - travel;
+            if (z <= 0.15 || !c.img.complete || !c.img.naturalWidth) continue;
+            const k = F / (z * F * 0.35);
+            const x = cx + (c.x * k) / 2.2;
+            const y = cy + (c.y * k) / 2.2;
+            const s = c.size * k * 0.35;
+            const near = z < 1.1 ? Math.pow(z / 1.1, 1.5) : 1; // tan khi lướt qua sát mắt
+            const far = Math.min(1, (7 - z) / 2.2); // hiện dần từ xa
+            ctx.globalAlpha = Math.max(0, near * far);
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(c.rot + p * c.spin);
+            ctx.drawImage(c.img, -s / 2, -s / 2, s, s);
+            ctx.restore();
+          }
+
+          // bụi sao: lao về phía người xem (cộng sáng cho lấp lánh)
+          ctx.globalCompositeOperation = "lighter";
+          for (const d of dust) {
+            let z = d.z - travel * 0.9;
+            while (z <= 0.08) z += 6; // sao bay qua thì quay lại phía xa
+            const k = 1 / z;
+            const x = cx + d.x * k * 0.55;
+            const y = cy + d.y * k * 0.55;
+            if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+            const size = Math.min(14, d.s * k * 1.4);
+            const a = Math.min(1, (6 - z) / 2) * (0.5 + 0.5 * Math.min(1, k));
+            ctx.globalAlpha = a * (p < 0.85 ? 1 : (1 - p) / 0.15);
+            ctx.drawImage(starImg, x - size, y - size, size * 2, size * 2);
+            if (d.gold) {
+              ctx.globalAlpha *= 0.5;
+              ctx.drawImage(starImg, x - size * 0.5, y - size * 0.5, size, size);
+            }
+          }
+
+          // luồng sáng dịu ở cuối đường bay (cửa vào chốn tiên)
+          const bloom = Math.max(0, Math.sin(Math.min(1, Math.max(0, (p - 0.45) / 0.55)) * Math.PI));
+          if (bloom > 0) {
+            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * (0.3 + p * 0.7));
+            g.addColorStop(0, `rgba(255,248,235,${0.45 * bloom})`);
+            g.addColorStop(0.35, `rgba(225,210,255,${0.18 * bloom})`);
+            g.addColorStop(1, "rgba(200,190,255,0)");
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+          }
+          ctx.globalCompositeOperation = "source-over";
+        },
+      });
     }
 
     btn.addEventListener("click", open);
@@ -72,8 +209,10 @@
     if (hasGsap && !reduce) {
       introTl = gsap
         .timeline({ delay: 0.1 })
-        .from(".op-flap--top", { yPercent: -30, opacity: 0, duration: 1.1, ease: "power3.out" })
-        .from(".op-flap--bot", { yPercent: 30, opacity: 0, duration: 1.1, ease: "power3.out" }, 0)
+        .from(".op-flap--l", { xPercent: -25, opacity: 0, duration: 1, ease: "power3.out" })
+        .from(".op-flap--r", { xPercent: 25, opacity: 0, duration: 1, ease: "power3.out" }, 0)
+        .from(".op-flap--b", { yPercent: 25, opacity: 0, duration: 1, ease: "power3.out" }, 0.15)
+        .from(".op-flap--t", { yPercent: -25, opacity: 0, duration: 1, ease: "power3.out" }, 0.3)
         .from(".op-seal", { scale: 0.4, opacity: 0, rotate: -30, duration: 0.9, ease: "back.out(1.8)" }, 0.6)
         .from(".op-kicker, .op-names, .op-date, .op-guest, .op-hint", { opacity: 0, y: 14, duration: 0.8, stagger: 0.1, ease: "power2.out" }, 0.8)
         // dấu sáp "thở" nhẹ mời chạm
