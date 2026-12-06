@@ -1,0 +1,104 @@
+/* =====================================================================
+   LỜI CẢM ƠN — ảnh tràn màn hình + chữ ký lớn chéo (kiểu poster "The Wedding")
+   ===================================================================== */
+.wfoot {
+  position: relative;
+  height: calc(var(--u) * 150);
+  min-height: 560px;
+  overflow: hidden;
+  color: #fff;
+  text-align: center;
+}
+
+.wfoot p {
+  margin: 0;
+}
+
+.wf-photo {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  /* mép trên tan vào nền đêm */
+  -webkit-mask-image: linear-gradient(transparent 0%, #000 14%);
+  mask-image: linear-gradient(transparent 0%, #000 14%);
+}
+
+.wf-photo img {
+  position: absolute;
+  inset: -8% 0;
+  width: 100%;
+  height: 116%;
+  object-fit: cover;
+  object-position: center 40%;
+  filter: saturate(0.85) contrast(1.05);
+}
+
+/* phủ tối trên/dưới để chữ nổi + hạt phim nhẹ */
+.wf-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 55%, transparent 35%, rgb(8 10 24 / 55%) 100%),
+    linear-gradient(rgb(8 10 24 / 55%) 0%, transparent 28%, transparent 58%, rgb(8 10 24 / 78%) 100%);
+}
+
+.wf-names {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 12%;
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 400;
+  font-size: calc(var(--u) * 3.6);
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 85%);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 45%);
+}
+
+/* chữ ký lớn 2 dòng, so le, chéo nhẹ như bút dạ */
+.wf-script {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 34%;
+  font-family: "Mr De Haviland", var(--font-hurri, cursive);
+  font-weight: 400;
+  line-height: 0.82;
+  color: #fff;
+  -webkit-text-stroke: 0.6px #fff;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 40%);
+  transform: rotate(-8deg);
+}
+
+.wf-script span {
+  display: block;
+}
+
+.wf-l1 {
+  font-size: calc(var(--u) * 40);
+  margin-left: -18%;
+}
+
+.wf-l2 {
+  font-size: calc(var(--u) * 46);
+  margin-left: 30%;
+  margin-top: calc(var(--u) * -6);
+}
+
+.wf-date {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 7%;
+  font-family: "Cormorant Garamond", serif;
+  font-size: calc(var(--u) * 4.4);
+  letter-spacing: 0.42em;
+  color: rgb(255 255 255 / 92%);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 50%);
+}
+

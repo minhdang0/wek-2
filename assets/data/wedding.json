@@ -6,12 +6,18 @@
   "couple": {
     "groom": {
       "name": "Phùng Vinh",
-      "parents": { "father": "Ông Phùng Văn Thiết", "mother": "Bà Hoàng Thị Thuý" },
+      "parents": {
+        "father": "Ông Phùng Văn Thiết",
+        "mother": "Bà Hoàng Thị Thuý"
+      },
       "address": []
     },
     "bride": {
       "name": "Phương Nhung",
-      "parents": { "father": "Ông Nguyễn Đức Châu", "mother": "Bà Nguyễn Thị Lan" },
+      "parents": {
+        "father": "Ông Nguyễn Đức Châu",
+        "mother": "Bà Nguyễn Thị Lan"
+      },
       "address": []
     }
   },
@@ -25,14 +31,14 @@
     "schedule": [],
     "ceremonies": {
       "groom": {
-        "date": "2026-11-25",
+        "date": "2026-12-25",
         "time": "16:30",
         "arrival": "16:00",
         "ceremony": "16:30",
         "banquet": "16:30"
       },
       "bride": {
-        "date": "2026-11-24",
+        "date": "2026-12-24",
         "time": "09:30",
         "arrival": "09:00",
         "ceremony": "09:30",
@@ -58,26 +64,38 @@
     "groom": {
       "role": "Chú rể",
       "text": "Anh từng nghĩ hạnh phúc còn xa lắm. Cho đến ngày gặp em.",
-      "image": "./assets/img/gallery-optimized/image8.jpg",
-      "imageAlt": "Chú rể Hoàng Vinh"
+      "image": "./assets/img/hero-optimized/hero1.jpg",
+      "imageAlt": "Chú rể Phùng Vinh"
     },
     "bride": {
       "role": "Cô dâu",
       "text": "Chỉ cần một người nắm tay em mỗi sáng thức dậy. Và người ấy, hóa ra, chính là anh.",
-      "image": "./assets/img/gallery-optimized/image10.jpg",
-      "imageAlt": "Cô dâu Nguyễn Nhung"
+      "image": "./assets/img/hero-optimized/hero3.jpg",
+      "imageAlt": "Cô dâu Phương Nhung"
     }
   },
   "timeline": [],
   "images": {
     "envelope": null,
-    "introduction": null,
+    "introduction": "./assets/img/hero-optimized/hero2.jpg",
     "heroSlides": [
-      { "src": "./assets/img/hero-optimized/hero1.jpg", "alt": "Ảnh cưới 1" },
-      { "src": "./assets/img/hero-optimized/hero2.jpg", "alt": "Ảnh cưới 2" },
-      { "src": "./assets/img/hero-optimized/hero3.jpg", "alt": "Ảnh cưới 3" }
+      {
+        "src": "./assets/img/hero-optimized/hero1.jpg",
+        "alt": "Ảnh cưới 1"
+      },
+      {
+        "src": "./assets/img/hero-optimized/hero2.jpg",
+        "alt": "Ảnh cưới 2"
+      },
+      {
+        "src": "./assets/img/hero-optimized/hero3.jpg",
+        "alt": "Ảnh cưới 3"
+      }
     ],
-    "countdownMain": { "src": "./assets/img/image18.jpg", "alt": "Ảnh cưới" },
+    "countdownMain": {
+      "src": "./assets/img/gallery-optimized/image7.jpg",
+      "alt": "Ảnh cưới"
+    },
     "countdown": [
       "./assets/img/hero-optimized/hero1.jpg",
       "./assets/img/hero-optimized/hero2.jpg",
@@ -91,7 +109,16 @@
       "./assets/img/gallery-optimized/image4.jpg",
       "./assets/img/gallery-optimized/image5.jpg",
       "./assets/img/gallery-optimized/image6.jpg",
-      "./assets/img/gallery-optimized/image7.jpg"
+      "./assets/img/gallery-optimized/image7.jpg",
+      "./assets/img/gallery-optimized/image8.jpg",
+      "./assets/img/gallery-optimized/image9.jpg",
+      "./assets/img/gallery-optimized/image10.jpg",
+      "./assets/img/gallery-optimized/image11.jpg",
+      "./assets/img/gallery-optimized/image12.jpg",
+      "./assets/img/gallery-optimized/image13.jpg",
+      "./assets/img/gallery-optimized/image14.jpg",
+      "./assets/img/gallery-optimized/image15.jpg",
+      "./assets/img/gallery-optimized/image16.jpg"
     ],
     "calendar": null
   },

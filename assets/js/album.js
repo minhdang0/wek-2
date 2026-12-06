@@ -1,6 +1,7 @@
 /* =====================================================================
    album.js — album ảnh cưới thiệp wek-2
    Cần: gsap.min.js, Flip.min.js (khai báo trong index.html trước file này)
+   Dữ liệu: images.gallery trong assets/data/wedding.json
 
    1. LƯỚI 3×3: 8 ảnh quanh ô "Save the Date".
       Cứ 5 giây: hai ảnh vừa lật vừa bay sang ĐỔI CHỖ cho nhau (GSAP Flip),
@@ -10,11 +11,17 @@
       lại xếp hai bên nhỏ dần. Vuốt / kéo / nút ‹ › / phím ← → / Esc.
    ===================================================================== */
 
-(function () {
+(async function () {
   "use strict";
 
-  /* Danh sách ảnh (chỉ dùng ảnh DỌC). Muốn thêm/bớt ảnh: sửa ở đây. */
-  const PHOTOS = Array.from({ length: 16 }, (_, i) => `./assets/img/gallery-optimized/image${i + 1}.jpg`);
+  /* Danh sách ảnh lấy từ assets/data/wedding.json → images.gallery
+     (chỉ dùng ảnh DỌC). Muốn thêm/bớt ảnh: sửa trong file JSON. */
+  const data = await (window.weddingReady || Promise.resolve(null));
+  const PHOTOS = (data && data.images && data.images.gallery) || [];
+  if (PHOTOS.length < 8) {
+    console.error("[album] images.gallery trong wedding.json cần ít nhất 8 ảnh.");
+    return;
+  }
   const GRID_COUNT = 8; // số ô ảnh trên lưới (ô giữa là chữ)
   const CYCLE = 5; // giây giữa mỗi lần đổi ảnh
 

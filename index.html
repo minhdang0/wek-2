@@ -44,14 +44,99 @@
     <script src="./assets/js/invitation.js" defer></script>
     <script src="./assets/js/animation.js" defer></script>
     <script src="./assets/js/album.js" defer></script>
+    <script src="./assets/js/sections.js" defer></script>
+    <script src="./assets/js/starfall.js" defer></script>
 </head>
 
 <body>
+    <!-- Biểu tượng tiêu đề: trăng lưỡi liềm + ngôi sao (dùng lại bằng <use>) -->
+    <svg class="svg-sprite" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="ico-gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f8ecc8" />
+                <stop offset="1" stop-color="#d2ad68" />
+            </linearGradient>
+            <mask id="ico-moon-cut">
+                <circle cx="28" cy="34" r="21" fill="#fff" />
+                <circle cx="37" cy="27" r="17.5" fill="#000" />
+            </mask>
+        </defs>
+        <symbol id="ico-moon" viewBox="0 0 64 64">
+            <rect width="64" height="64" fill="url(#ico-gold)" mask="url(#ico-moon-cut)" />
+        </symbol>
+        <symbol id="ico-star" viewBox="0 0 64 64">
+            <path fill="url(#ico-gold)" d="M42 14 Q43.4 23.6 52 25 Q43.4 26.4 42 36 Q40.6 26.4 32 25 Q40.6 23.6 42 14Z" />
+        </symbol>
+        <symbol id="ico-dot" viewBox="0 0 64 64">
+            <circle cx="55" cy="11" r="1.6" fill="#f8ecc8" />
+            <circle cx="53" cy="40" r="1.1" fill="#f8ecc8" />
+        </symbol>
+    </svg>
+
+    <!-- ═════════ MÀN MỞ THIỆP: phong bì giấy dập nổi hoạ tiết vũ trụ + dấu sáp kem ═════════
+         Tên khách mời: thêm ?to=Tên vào cuối link (vd: index.html?to=Anh%20Minh) -->
+    <div class="opener" id="opener">
+        <div class="op-paper" aria-hidden="true"></div>
+        <div class="op-flap op-flap--top" aria-hidden="true"><span></span></div>
+        <div class="op-flap op-flap--bot" aria-hidden="true"><span></span></div>
+
+        <div class="op-head">
+            <p class="op-kicker">Wedding Invitation</p>
+            <p class="op-names">
+                <span data-wedding="couple.groom.name">Phùng Vinh</span>
+                <i>&amp;</i>
+                <span data-wedding="couple.bride.name">Phương Nhung</span>
+            </p>
+            <p class="op-date" data-wedding="couple.dateDisplay">25 · 11 · 2026</p>
+        </div>
+
+        <!-- Dấu sáp: muốn dùng ảnh dấu thật thì thay cả thẻ <svg> bằng <img src="..."> -->
+        <button class="op-seal" id="op-open" type="button" aria-label="Chạm vào dấu sáp để mở thiệp">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                    <radialGradient id="wax" cx="38%" cy="32%" r="75%">
+                        <stop offset="0" stop-color="#fbf7ee" />
+                        <stop offset="0.55" stop-color="#ebe3d1" />
+                        <stop offset="1" stop-color="#cfc4ad" />
+                    </radialGradient>
+                    <filter id="wax-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#05040f" flood-opacity=".6" />
+                    </filter>
+                    <filter id="wax-press" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="-.8" dy="-.8" stdDeviation=".4" flood-color="#8f846c" flood-opacity=".9" />
+                        <feDropShadow dx=".9" dy=".9" stdDeviation=".5" flood-color="#ffffff" flood-opacity=".95" />
+                    </filter>
+                </defs>
+                <path d="M110.90 60.00 L112.04 62.73 L112.29 65.50 L111.52 68.16 L109.95 70.62 L108.02 72.87 L106.23 75.02 L104.92 77.24 L104.09 79.63 L103.49 82.16 L102.75 84.68 L101.54 86.98 L99.78 88.90 L97.59 90.44 L95.25 91.74 L93.02 93.02 L91.01 94.44 L89.16 96.01 L87.35 97.64 L85.41 99.13 L83.33 100.41 L81.16 101.53 L79.03 102.74 L76.99 104.27 L75.03 106.25 L73.01 108.54 L70.79 110.74 L68.29 112.35 L65.57 112.96 L62.75 112.48 L60.00 111.14 L57.41 109.43 L54.97 107.87 L52.59 106.79 L50.18 106.21 L47.70 105.90 L45.22 105.49 L42.83 104.72 L40.62 103.52 L38.58 102.04 L36.60 100.54 L34.55 99.19 L32.38 98.02 L30.14 96.88 L27.97 95.57 L26.06 93.94 L24.44 92.02 L23.01 89.95 L21.51 87.97 L19.66 86.20 L17.37 84.61 L14.78 83.04 L12.29 81.24 L10.40 79.04 L9.47 76.42 L9.58 73.51 L10.51 70.52 L11.76 67.64 L12.86 64.95 L13.51 62.44 L13.70 60.00 L13.65 57.57 L13.66 55.13 L13.94 52.70 L14.47 50.32 L15.09 47.97 L15.58 45.57 L15.86 43.06 L16.03 40.42 L16.34 37.75 L17.08 35.22 L18.40 32.98 L20.20 31.08 L22.21 29.40 L24.11 27.69 L25.69 25.69 L26.95 23.30 L28.12 20.64 L29.53 18.06 L31.42 15.99 L33.87 14.75 L36.76 14.38 L39.82 14.68 L42.81 15.22 L45.57 15.60 L48.11 15.61 L50.49 15.26 L52.84 14.76 L55.20 14.34 L57.59 14.09 L60.00 13.94 L62.43 13.69 L64.92 13.16 L67.54 12.36 L70.30 11.54 L73.11 11.06 L75.84 11.26 L78.31 12.29 L80.49 13.99 L82.43 15.98 L84.34 17.84 L86.44 19.29 L88.83 20.32 L91.44 21.18 L94.00 22.24 L96.19 23.81 L97.77 25.99 L98.71 28.65 L99.20 31.52 L99.56 34.31 L100.06 36.87 L100.84 39.19 L101.83 41.38 L102.83 43.56 L103.70 45.80 L104.43 48.10 L105.18 50.40 L106.18 52.69 L107.57 55.00 L109.25 57.42Z" fill="url(#wax)" filter="url(#wax-shadow)" />
+                <!-- vành lõm của con dấu -->
+                <circle cx="60" cy="60" r="36" fill="#e9e1cf" filter="url(#wax-press)" />
+                <circle cx="60" cy="60" r="36" fill="none" stroke="#d2c7b0" stroke-width="1" />
+                <!-- hoạ tiết in chìm: trăng, sao, chòm sao -->
+                <g fill="#ece5d4" stroke="#d5cab3" stroke-width=".6" filter="url(#wax-press)">
+                    <path d="M53 38 A20 20 0 1 0 74 70 A16 16 0 1 1 53 38 Z" />
+                    <path d="M70 36 Q71.2 43.8 79 45 Q71.2 46.2 70 54 Q68.8 46.2 61 45 Q68.8 43.8 70 36 Z" />
+                    <path d="M82 58 Q82.6 61.4 86 62 Q82.6 62.6 82 66 Q81.4 62.6 78 62 Q81.4 61.4 82 58 Z" />
+                    <circle cx="44" cy="80" r="1.6" /><circle cx="78" cy="78" r="1.3" /><circle cx="60" cy="30" r="1.2" />
+                </g>
+            </svg>
+        </button>
+
+        <div class="op-foot">
+            <p class="op-guest" id="op-guest" hidden>Thân mời <b></b></p>
+            <p class="op-hint">Chạm vào dấu sáp để mở thiệp</p>
+        </div>
+    </div>
+
+    <!-- Nhạc nền: music.audio trong wedding.json -->
+    <audio id="bgm" data-wedding-src="music.audio" src="./assets/sound/music.mp3" loop preload="none"></audio>
+    <button class="music-btn" id="music-btn" type="button" aria-label="Bật / tắt nhạc" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /></svg>
+    </button>
     <main class="page">
         <section class="hero section section--auto">
             <h1 class="visually-hidden">
-                <span data-wedding="couple.groom">Hoàng Vinh</span> &amp;
-                <span data-wedding="couple.bride">Nguyễn Nhung</span>
+                <span data-wedding="couple.groom.name">Phùng Vinh</span> &amp;
+                <span data-wedding="couple.bride.name">Phương Nhung</span>
             </h1>
 
             <!-- Họa tiết chòm sao (nét nối tự vẽ ra, sao nhấp nháy) -->
@@ -68,14 +153,14 @@
                     <g class="c-stars"><circle cx="4" cy="4" r="1.8" style="--d:0.00s"/><circle cx="32" cy="44" r="1.4" style="--d:0.37s"/><circle cx="12" cy="84" r="2" style="--d:0.74s"/><circle cx="44" cy="104" r="1.5" style="--d:1.11s"/></g>
                 </svg>
             <div class="hero-trio">
-                <figure class="trio trio--side" style="--img: url('./assets/img/hero1.jpg')">
-                    <img src="./assets/img/hero1.jpg" alt="Chú rể" />                                                          
+                <figure class="trio trio--side" data-wedding-bg="images.heroSlides.0.src" style="--img: url('./assets/img/hero-optimized/hero1.jpg')">
+                    <img data-wedding-src="images.heroSlides.0.src" src="./assets/img/hero-optimized/hero1.jpg" alt="Chú rể" fetchpriority="high" decoding="async" />
                 </figure>
-                <figure class="trio trio--mid" style="--img: url('./assets/img/hero2.jpg')">
-                    <img src="./assets/img/hero2.jpg" alt="Ảnh cưới" />
+                <figure class="trio trio--mid" data-wedding-bg="images.heroSlides.1.src" style="--img: url('./assets/img/hero-optimized/hero2.jpg')">
+                    <img data-wedding-src="images.heroSlides.1.src" src="./assets/img/hero-optimized/hero2.jpg" alt="Ảnh cưới" fetchpriority="high" decoding="async" />
                 </figure>
-                <figure class="trio trio--side" style="--img: url('./assets/img/hero3.jpg')">
-                    <img src="./assets/img/hero3.jpg" alt="Cô dâu" />
+                <figure class="trio trio--side" data-wedding-bg="images.heroSlides.2.src" style="--img: url('./assets/img/hero-optimized/hero3.jpg')">
+                    <img data-wedding-src="images.heroSlides.2.src" src="./assets/img/hero-optimized/hero3.jpg" alt="Cô dâu" fetchpriority="high" decoding="async" />
                 </figure>
 
                 <!-- <i class="beam beam--l" aria-hidden="true"></i>
@@ -90,8 +175,8 @@
                     <span>Married</span>
                 </p>
 
-                <span class="sign sign--l" aria-hidden="true">Phùng Vinh</span>
-                <span class="sign sign--r" aria-hidden="true">Hồng Nhung</span>
+                <span class="sign sign--l" aria-hidden="true" data-wedding="couple.groom.name">Phùng Vinh</span>
+                <span class="sign sign--r" aria-hidden="true" data-wedding="couple.bride.name">Phương Nhung</span>
             </div>
             <div class="hero-date">
                 <svg class="constellation constellation--heart" viewBox="0 0 60 50" aria-hidden="true">
@@ -100,55 +185,81 @@
                 </svg>
                 <p class="hero-date-kicker"><i aria-hidden="true">✦</i>Save the Date<i aria-hidden="true">✦</i></p>
                 <div class="hero-date-nums">
-                    <span class="date">20</span>
+                    <span class="date" data-wedding="event.day">25</span>
                     <i class="sep" aria-hidden="true"></i>
-                    <span class="month">12</span>
+                    <span class="month" data-wedding="event.monthNum">11</span>
                 </div>
                 <p class="hero-date-note">
-                    <span class="hero-date-day">Chủ Nhật</span>
+                    <span class="hero-date-day" data-wedding="event.weekday">Thứ Tư</span>
                     <span class="hero-date-line">ngày chúng mình về chung một nhà</span>
                 </p>
             </div>
         </section>
-        <!-- ═════════ GIỚI THIỆU: bố cục tạp chí, 2 ảnh dọc so le + "mục từ điển" ═════════ -->
+        <!-- ═════════ GIỚI THIỆU: ảnh ghép + Groom / Bride + chòm sao Nhân Mã & Xử Nữ ═════════
+             Ảnh lấy từ wedding.json: ảnh chính = images.introduction,
+             2 ảnh phụ = stories.groom.image / stories.bride.image (chỉ cần sửa JSON) -->
         <section class="introduce">
-            <div class="intro-head">
-                <p class="intro-kicker"><i aria-hidden="true">✦</i>The Bride &amp; Groom<i aria-hidden="true">✦</i></p>
-            </div>
+            <!-- Tiêu đề section (cùng kiểu với thiệp wek-1) -->
+            <svg class="icon-title-main" viewBox="0 0 64 64" aria-hidden="true"><use href="#ico-moon"/><use class="ico-star" href="#ico-star"/><use class="ico-dot" href="#ico-dot"/></svg>
+            <h2 class="block-title">
+                <span class="title-first" data-anim="stardust">Our</span>
+                <span class="title-second" data-anim="stardust" data-delay="0.3">Love Story</span>
+            </h2>
+            <div class="intro-collage">
+                <!-- 2 ảnh phụ: nằm DƯỚI ảnh chính, bị ảnh chính che mất 1 góc -->
+                <img class="ic-photo ic-a" data-wedding-src="stories.groom.image" src="./assets/img/hero-optimized/hero1.jpg" alt="" />
+                <img class="ic-photo ic-d ic-bw" data-wedding-src="stories.bride.image" src="./assets/img/hero-optimized/hero3.jpg" alt="" />
 
-            <!-- Khối 1: ảnh chú rể bên trái, chữ bên phải -->
-            <div class="intro-row intro-row--groom">
-                <figure class="intro-photo">
-                    <img src="./assets/img/story-optimized/groom.jpg" alt="Chú rể Phùng Vinh" loading="lazy" />
-                </figure>
-                <div class="intro-entry">
-                    <h2 class="intro-word" data-anim="stardust">Phùng Vinh</h2>
-                    <p class="intro-phon">[ chú rể ] <span>· the groom</span></p>
-                    <span class="intro-rule" aria-hidden="true"></span>
-                    <p class="intro-def" data-anim="words" data-delay="0.3">Anh từng nghĩ hạnh phúc còn xa lắm. Cho đến ngày gặp em.</p>
-                </div>
-            </div>
+                <!-- Ảnh chính, nằm trên cùng -->
+                <img class="ic-main" data-wedding-src="images.introduction" src="./assets/img/hero-optimized/hero2.jpg" alt="Ảnh cưới" />
 
-            <!-- Khối 2: mảng nền mờ chứa chữ bên trái, ảnh cô dâu bên phải -->
-            <div class="intro-row intro-row--bride">
-                <div class="intro-panel" aria-hidden="true"></div>
-                <div class="intro-entry">
-                    <h2 class="intro-word" data-anim="stardust">Hồng Nhung</h2>
-                    <p class="intro-phon">[ cô dâu ] <span>· the bride</span></p>
-                    <span class="intro-rule" aria-hidden="true"></span>
-                    <p class="intro-def" data-anim="words" data-delay="0.3">Chỉ cần một người nắm tay em mỗi sáng thức dậy. Và người ấy, hóa ra, chính là anh.</p>
+                <!-- Khối 1 (góc trên phải): GROOM — tên chú rể -->
+                <div class="ic-box ic-box--tr">
+                    <div class="ic-person">
+                        <p class="ic-role" data-anim="spread">Groom</p>
+                        <p class="ic-name" data-wedding="couple.groom.name" data-anim="stardust">Phùng Vinh</p>
+                    </div>
                 </div>
-                <figure class="intro-photo">
-                    <img src="./assets/img/story-optimized/bride.jpg" alt="Cô dâu Hồng Nhung" loading="lazy" />
+
+                <!-- Chòm sao Nhân Mã (Sagittarius) — chú rể -->
+                <figure class="zodiac zodiac--groom" aria-label="Chòm sao Nhân Mã">
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <path class="z-line" d="M8 52 L26 40 L22 70 Z M26 40 L38 20 L50 42 Z M50 42 L70 32 L78 52 L58 64 Z M58 64 L22 70" pathLength="1" />
+                        <g class="z-stars"><circle cx="8" cy="52" r="1.4"/><circle cx="26" cy="40" r="1.6"/><circle cx="22" cy="70" r="2.2" class="z-gold"/><circle cx="38" cy="20" r="1.5"/><circle cx="50" cy="42" r="1.6"/><circle cx="70" cy="32" r="2.2"/><circle cx="78" cy="52" r="1.4"/><circle cx="58" cy="64" r="1.7"/></g>
+                    </svg>
+                    <figcaption>Sagittarius<span>Nhân Mã</span></figcaption>
                 </figure>
+
+                <!-- Chòm sao Xử Nữ (Virgo) — cô dâu -->
+                <figure class="zodiac zodiac--bride" aria-label="Chòm sao Xử Nữ">
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <path class="z-line" d="M6 22 L22 34 L38 46 L52 32 L70 16 M38 46 L34 66 L42 90 M52 32 L58 58 L78 70 L92 82 M38 46 L58 58" pathLength="1" />
+                        <g class="z-stars"><circle cx="6" cy="22" r="1.4"/><circle cx="22" cy="34" r="1.5"/><circle cx="38" cy="46" r="1.8"/><circle cx="52" cy="32" r="1.5"/><circle cx="70" cy="16" r="1.8"/><circle cx="58" cy="58" r="1.5"/><circle cx="42" cy="90" r="2.4" class="z-gold"/><circle cx="34" cy="66" r="1.4"/><circle cx="78" cy="70" r="1.5"/><circle cx="92" cy="82" r="1.3"/></g>
+                    </svg>
+                    <figcaption>Virgo<span>Xử Nữ</span></figcaption>
+                </figure>
+
+                <!-- Khối 2 (góc dưới trái): BRIDE — tên cô dâu -->
+                <div class="ic-box ic-box--bl">
+                    <div class="ic-person">
+                        <p class="ic-title"><small>THE</small>Bride</p>
+                        <p class="ic-name" data-wedding="couple.bride.name" data-anim="stardust">Phương Nhung</p>
+                    </div>
+                </div>
+                <p class="ic-tagline">WHEN I'M RIGHT NEXT TO YOU.</p>
+                <p class="ic-fine">I LOVE YOU WITHOUT KNOWING HOW, OR WHEN, OR FROM WHERE.<br />I LOVE YOU SIMPLY, WITHOUT PROBLEMS OR PRIDE.</p>
             </div>
         </section>
 
         <!-- ═════════ ALBUM: lưới 3×3, ô giữa "Save the Date" ═════════
-             Ảnh lấy từ assets/img/gallery-optimized (16 ảnh dọc). 8 ảnh hiện
+             Ảnh lấy từ wedding.json → images.gallery (16 ảnh dọc). 8 ảnh hiện
              trên lưới, 8 ảnh còn lại lần lượt được lật vào thay (album.js). -->
         <section class="album" id="album">
-            <p class="album-kicker"><i aria-hidden="true">✦</i>Our Album<i aria-hidden="true">✦</i></p>
+            <svg class="icon-title-main" viewBox="0 0 64 64" aria-hidden="true"><use href="#ico-moon"/><use class="ico-star" href="#ico-star"/><use class="ico-dot" href="#ico-dot"/></svg>
+            <h2 class="block-title">
+                <span class="title-first" data-anim="stardust">Our Timeless</span>
+                <span class="title-second" data-anim="stardust" data-delay="0.3">Moments</span>
+            </h2>
             <div class="album-grid" id="album-grid">
                 <div class="album-center" aria-hidden="true">
                     <span class="album-std">Save<br />the Date</span>
@@ -156,6 +267,140 @@
             </div>
             <p class="album-hint">Chạm vào ảnh để xem lớn</p>
         </section>
+
+        <!-- ═════════ THÔNG TIN LỄ CƯỚI: "Hành trình sao" ═════════
+             Danh sách lễ do invitation.js dựng từ wedding.json:
+             event.ceremonies (giờ đón khách / làm lễ / khai tiệc) + locations (địa chỉ, mapUrl).
+             Sắp theo ngày, lễ cuối cùng là ngôi sao vàng. -->
+        <section class="journey" id="journey">
+            <svg class="icon-title-main" viewBox="0 0 64 64" aria-hidden="true"><use href="#ico-moon"/><use class="ico-star" href="#ico-star"/><use class="ico-dot" href="#ico-dot"/></svg>
+            <h2 class="block-title">
+                <span class="title-first" data-anim="stardust">Wedding</span>
+                <span class="title-second" data-anim="stardust" data-delay="0.3">Ceremony</span>
+            </h2>
+            <p class="jn-lead" data-anim="words">Hai ngày — một hành trình về chung nhà</p>
+            <div class="jn-wrap">
+                <i class="jn-rail" aria-hidden="true"></i>
+                <ol class="jn-list" id="journey-list"></ol>
+            </div>
+            <p class="jn-end" data-anim="words">… và từ đây, mãi mãi.</p>
+        </section>
+
+        <!-- ═════════ SAVE THE DATE: ảnh lớn + đếm ngược 1 hàng (chữ ký phát sáng) + dải tuần ═════════
+             Ảnh: images.countdownMain.src · Mốc đếm: event.countdownTime (nếu có) hoặc lễ chính.
+             Dải tuần tự dựng theo tuần có lễ chính, đánh dấu các ngày trong event.ceremonies.
+             Đếm ngược tới giờ cưới, đến giờ thì dừng ở 00. -->
+        <section class="std" id="countdown">
+            <svg class="icon-title-main" viewBox="0 0 64 64" aria-hidden="true"><use href="#ico-moon"/><use class="ico-star" href="#ico-star"/><use class="ico-dot" href="#ico-dot"/></svg>
+            <h2 class="block-title">
+                <span class="title-first" data-anim="stardust">Save</span>
+                <span class="title-second" data-anim="stardust" data-delay="0.3">The Date</span>
+            </h2>
+
+            <div class="std-stage">
+                <img class="std-photo" data-wedding-src="images.countdownMain.src" src="./assets/img/gallery-optimized/image7.jpg" alt="Ảnh cưới" loading="lazy" decoding="async" />
+                <div class="std-over" role="timer" aria-live="off">
+                    <p class="std-kicker">Còn lại</p>
+                    <div class="std-row">
+                        <div class="std-cell"><b class="cd-num" data-cd="d">00</b><span>Ngày</span></div>
+                        <i class="std-sep" aria-hidden="true"></i>
+                        <div class="std-cell"><b class="cd-num" data-cd="h">00</b><span>Giờ</span></div>
+                        <i class="std-sep" aria-hidden="true"></i>
+                        <div class="std-cell"><b class="cd-num" data-cd="m">00</b><span>Phút</span></div>
+                        <i class="std-sep" aria-hidden="true"></i>
+                        <div class="std-cell"><b class="cd-num cd-num--gold" data-cd="s">00</b><span>Giây</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="std-week" id="std-week"></div>
+            <p class="std-date" id="std-date"></p>
+            <a class="std-btn" id="std-gcal" href="#" target="_blank" rel="noopener">✦ Lưu vào lịch của bạn</a>
+        </section>
+
+        <!-- ═════════ XÁC NHẬN THAM DỰ (RSVP) → Google Apps Script (rsvp.endpoint) ═════════ -->
+        <section class="rsvp" id="rsvp">
+            <svg class="icon-title-main" viewBox="0 0 64 64" aria-hidden="true"><use href="#ico-moon"/><use class="ico-star" href="#ico-star"/><use class="ico-dot" href="#ico-dot"/></svg>
+            <h2 class="block-title">
+                <span class="title-first" data-anim="stardust">Will You</span>
+                <span class="title-second" data-anim="stardust" data-delay="0.3">Join Us</span>
+            </h2>
+            <p class="rsvp-lead">Sự hiện diện của bạn là niềm vui lớn nhất của chúng mình. Bạn xác nhận giúp trước ngày cưới nhé!</p>
+            <form class="rsvp-form" id="rsvp-form" novalidate>
+                <label class="f">
+                    <span>Tên của bạn</span>
+                    <input name="guestName" type="text" autocomplete="name" maxlength="80" placeholder="Nhập tên của bạn" required />
+                </label>
+                <fieldset class="f seg">
+                    <legend>Bạn sẽ đến chứ?</legend>
+                    <label><input type="radio" name="attend" value="yes" checked /><span>✦ Mình sẽ đến</span></label>
+                    <label><input type="radio" name="attend" value="no" /><span>Tiếc quá, không đến được</span></label>
+                </fieldset>
+                <div class="f-row" id="rsvp-extra">
+                    <label class="f">
+                        <span>Bạn là khách</span>
+                        <select name="side"><option>Nhà trai</option><option>Nhà gái</option></select>
+                    </label>
+                    <label class="f">
+                        <span>Số người</span>
+                        <select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                    </label>
+                </div>
+                <label class="f">
+                    <span>Lời chúc</span>
+                    <textarea name="message" rows="4" maxlength="1000" placeholder="Gửi đôi lời chúc tới cô dâu chú rể…"></textarea>
+                </label>
+                <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+                <button class="rsvp-submit" type="submit">✦ Gửi xác nhận</button>
+                <p class="rsvp-status" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="rsvp-thanks" id="rsvp-thanks" role="dialog" aria-modal="true" aria-label="Cảm ơn bạn" hidden>
+                <div class="rt-card">
+                    <svg class="constellation-mini" viewBox="0 0 60 50" aria-hidden="true">
+                        <g class="c-lines"><path d="M30 18 L13 4 L5 12 L7 24 L30 46 L53 24 L55 12 L47 4 Z" pathLength="1" /></g>
+                        <g class="c-stars"><circle cx="30" cy="18" r="1.6" /><circle cx="13" cy="4" r="1.4" /><circle cx="5" cy="12" r="1.2" /><circle cx="7" cy="24" r="1.4" /><circle cx="30" cy="46" r="2.3" /><circle cx="53" cy="24" r="1.4" /><circle cx="55" cy="12" r="1.2" /><circle cx="47" cy="4" r="1.4" /></g>
+                    </svg>
+                    <p class="rt-title">Cảm ơn bạn</p>
+                    <p class="rt-text"></p>
+                    <button type="button" class="rt-close" data-close>Đóng</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═════════ MỪNG CƯỚI: QR + số tài khoản (gift.groom / gift.bride) ═════════ -->
+        <section class="gift" id="gift">
+            <svg class="icon-title-main" viewBox="0 0 64 64" aria-hidden="true"><use href="#ico-moon"/><use class="ico-star" href="#ico-star"/><use class="ico-dot" href="#ico-dot"/></svg>
+            <h2 class="block-title">
+                <span class="title-first" data-anim="stardust">Wedding</span>
+                <span class="title-second" data-anim="stardust" data-delay="0.3">Gift</span>
+            </h2>
+            <p class="gift-lead">Nếu không thể đến chung vui, bạn có thể gửi lời chúc<br />và quà mừng qua mã QR bên dưới.</p>
+            <div class="gift-tabs" id="gift-tabs" role="tablist"></div>
+            <div class="gift-box">
+                <div class="gift-card" id="gift-card" role="tabpanel"></div>
+            </div>
+        </section>
+
+        <!-- ═════════ LỜI CẢM ƠN: ảnh tràn màn hình + chữ ký lớn (kiểu poster "The Wedding") ═════════
+             Ảnh: images.countdown[3] trong wedding.json (hero4) -->
+        <footer class="wfoot">
+            <figure class="wf-photo">
+                <img data-wedding-src="images.countdown.3" src="./assets/img/hero-optimized/hero4.jpg" alt="Ảnh cưới" loading="lazy" decoding="async" />
+            </figure>
+            <p class="wf-names" data-anim="spread">
+                <span data-wedding="couple.groom.name">Phùng Vinh</span> &amp; <span data-wedding="couple.bride.name">Phương Nhung</span>
+            </p>
+            <p class="wf-script" aria-label="Thank you">
+                <span class="wf-l1" data-anim="sign">Thank</span>
+                <span class="wf-l2" data-anim="sign" data-delay="0.5">you</span>
+            </p>
+            <p class="wf-date">
+                <span data-wedding="event.day">25</span>.<span data-wedding="event.monthNum">11</span>.<span data-wedding="event.year">2026</span>
+            </p>
+        </footer>
+
+
 
         <!-- Trình xem ảnh lớn: slider thẻ chạy vòng vô tận -->
         <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Xem ảnh cưới" hidden>

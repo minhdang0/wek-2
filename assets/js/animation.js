@@ -60,11 +60,10 @@
       y: opts.y ?? -18,
       rotate: () => gsap.utils.random(-14, 14),
       scale: 0.6,
-      filter: "blur(8px)",
       duration: 1.1,
       ease: "power3.out",
       stagger: { each: opts.each ?? 0.06, from: opts.from ?? "start" },
-      clearProps: "filter",
+      force3D: true,
     });
   }
 
@@ -294,28 +293,30 @@
   }
 
   /* ------------------------------------------------------------------
-     GIỚI THIỆU: ảnh hiện dần từ dưới lên (cắt khung), gạch mảnh vẽ ra,
-     mảng nền mờ trượt vào; khi cuộn ảnh trôi nhẹ tạo chiều sâu
+     GIỚI THIỆU: ảnh ghép trượt vào, khung Groom/Bride hiện ra,
+     chòm sao Nhân Mã & Xử Nữ tự vẽ nét rồi sao bật sáng
      ------------------------------------------------------------------ */
   function introAnims() {
-    if (!hasST) return;
-    $$(".intro-row").forEach((row, i) => {
-      const photo = row.querySelector(".intro-photo");
-      const img = row.querySelector(".intro-photo img");
-      const rule = row.querySelector(".intro-rule");
-      const phon = row.querySelector(".intro-phon");
-      const panel = row.querySelector(".intro-panel");
-      const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: "top 75%", once: true } });
-      if (panel) tl.from(panel, { xPercent: -30, opacity: 0, duration: 1.2, ease: "power3.out" }, 0);
-      tl.fromTo(photo, { clipPath: "inset(100% 0% 0% 0% round 12px)" }, { clipPath: "inset(0% 0% 0% 0% round 12px)", duration: 1.3, ease: "power3.inOut", clearProps: "clipPath" }, 0.1)
-        .from(img, { scale: 1.25, duration: 1.8, ease: "power3.out" }, 0.1);
-      if (phon) tl.from(phon, { opacity: 0, y: 8, duration: 0.8 }, 0.7);
-      if (rule) tl.from(rule, { scaleX: 0, transformOrigin: "left center", duration: 1, ease: "power2.out" }, 0.8);
-      gsap.to(photo, {
-        yPercent: i % 2 ? -6 : -10,
-        ease: "none",
-        scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: 0.8 },
-      });
+    const box = $(".intro-collage");
+    if (!box || !hasST) return;
+    const tl = gsap.timeline({ scrollTrigger: { trigger: box, start: "top 72%", once: true } });
+    tl.from(".ic-a", { x: -40, y: -30, opacity: 0, duration: 1.1, ease: "power3.out" }, 0)
+      .from(".ic-d", { x: 40, y: 30, opacity: 0, duration: 1.1, ease: "power3.out" }, 0.1)
+      .from(".ic-main", { scale: 0.88, opacity: 0, duration: 1.2, ease: "power3.out" }, 0.25)
+      .from(".ic-box", { opacity: 0, duration: 1, stagger: 0.25 }, 0.5);
+
+    $$(".zodiac").forEach((z, i) => {
+      const at = 0.9 + i * 0.5;
+      tl.to(z.querySelector(".z-line"), { strokeDashoffset: 0, duration: 1.8, ease: "power1.inOut" }, at)
+        .from(z.querySelectorAll(".z-stars circle"), { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(3)", stagger: 0.08 }, at)
+        .from(z.querySelector("figcaption"), { opacity: 0, y: 8, duration: 0.8 }, at + 1);
+    });
+
+    // ảnh chính trôi chậm hơn khi cuộn
+    gsap.to(".ic-main", {
+      yPercent: -6,
+      ease: "none",
+      scrollTrigger: { trigger: box, start: "top bottom", end: "bottom top", scrub: 0.8 },
     });
   }
 
@@ -339,15 +340,73 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     THÔNG TIN LỄ CƯỚI: đường sao tự vẽ theo cuộn, từng điểm lễ hiện ra
+     ------------------------------------------------------------------ */
+  function journeyAnims() {
+    const wrap = $(".jn-wrap");
+    if (!wrap || !hasST) return;
+    gsap.fromTo(
+      ".jn-rail",
+      { scaleY: 0 },
+      { scaleY: 1, ease: "none", scrollTrigger: { trigger: wrap, start: "top 75%", end: "bottom 70%", scrub: 0.6 } },
+    );
+    $$(".jn-stop").forEach((stop) => {
+      const tl = gsap.timeline({ paused: true });
+      tl.from(stop.querySelector(".jn-dot"), { scale: 0, opacity: 0, duration: 0.6, ease: "back.out(3)" })
+        .from(stop.querySelectorAll(".jn-kicker, .jn-head, .jn-times, .jn-addr, .jn-btn"),
+          { opacity: 0, y: 18, duration: 0.7, ease: "power3.out", stagger: 0.09 }, 0.1)
+        .from(stop.querySelectorAll(".jn-times b"), { opacity: 0, y: 10, duration: 0.5, stagger: 0.08 }, 0.4);
+      ScrollTrigger.create({ trigger: stop, start: "top 80%", once: true, onEnter: () => tl.play() });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     SAVE THE DATE: ảnh mở ra, hàng số đếm hiện lên, dải tuần chạy vào
+     ------------------------------------------------------------------ */
+  function saveTheDateAnims() {
+    const stage = $(".std-stage");
+    if (!stage || !hasST) return;
+    const tl = gsap.timeline({ paused: true });
+    tl.from(".std-photo", { opacity: 0, scale: 1.12, duration: 1.6, ease: "power2.out" })
+      .from(".std-kicker", { opacity: 0, letterSpacing: "0em", duration: 1 }, 0.6)
+      .from(".std-cell", { opacity: 0, y: 26, duration: 0.8, stagger: 0.12, ease: "power3.out" }, 0.8)
+      .from(".std-sep", { scaleY: 0, duration: 0.6, stagger: 0.12 }, 1.1);
+    ScrollTrigger.create({ trigger: stage, start: "top 75%", once: true, onEnter: () => tl.play() });
+
+    // ảnh trôi chậm hơn khi cuộn
+    gsap.fromTo(".std-photo", { yPercent: -5 }, {
+      yPercent: 5, ease: "none",
+      scrollTrigger: { trigger: stage, start: "top bottom", end: "bottom top", scrub: 0.8 },
+    });
+
+    const wk = gsap.timeline({ paused: true });
+    wk.from(".std-week > div", { opacity: 0, y: 14, duration: 0.5, stagger: 0.06, ease: "power2.out" })
+      .from(".std-week .is-main b", { scale: 0, duration: 0.8, ease: "back.out(3)" }, ">-0.1")
+      .from(".std-date, .std-btn", { opacity: 0, y: 12, duration: 0.6, stagger: 0.12 }, ">-0.4");
+    ScrollTrigger.create({ trigger: ".std-week", start: "top 88%", once: true, onEnter: () => wk.play() });
+
+    // số đổi: trượt nhẹ xuống
+    $$(".std-over .cd-num").forEach((b) =>
+      b.addEventListener("cd-change", () => gsap.fromTo(b, { yPercent: -30, opacity: 0.3 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: "power2.out" })),
+    );
+  }
+
   function run() {
     heroIntro();
     heroParallax();
     dateTouch();
     introAnims();
+    journeyAnims();
+    saveTheDateAnims();
     scrollAnims();
   }
 
   // Đợi font tải xong để SplitText cắt chữ đúng kích thước
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
-  else window.addEventListener("load", run);
+  // Đợi dữ liệu (wedding.json) gắn xong và font tải xong rồi mới tách chữ
+  Promise.all([
+    window.weddingReady || Promise.resolve(null),
+    document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
+    window.openerReady || Promise.resolve(),
+  ]).then(run);
 })();
