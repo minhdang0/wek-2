@@ -1121,7 +1121,7 @@ body.viewer-open {
   z-index: 1;
 }
 .ic-bw {
-  filter: grayscale(1) brightness(0.7);
+  filter: brightness(0.7);
 }
 .ic-main {
   z-index: 5; /* đè lên góc của 4 ảnh phụ */
