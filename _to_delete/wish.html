@@ -1,0 +1,23 @@
+        <!-- ═════════ SỔ LỜI CHÚC "THƯ TAY": mỗi lời chúc là 1 tấm thiệp giấy ngà, vuốt ngang để xem ═════════
+             Lời chúc lấy từ Google Sheet qua rsvp.endpoint?action=wishes (xem apps-script-doGet.gs) -->
+        <section class="wishes" id="wishes">
+            <svg class="icon-title-main" viewBox="0 0 64 64" aria-hidden="true"><use href="#ico-moon"/><use class="ico-star" href="#ico-star"/><use class="ico-dot" href="#ico-dot"/></svg>
+            <h2 class="block-title">
+                <span class="title-first" data-anim="stardust">Sweet</span>
+                <span class="title-second" data-anim="stardust" data-delay="0.3">Wishes</span>
+            </h2>
+            <p class="wishes-lead">Những tấm thiệp nhỏ gửi đến chúng mình</p>
+
+            <div class="wl-stage">
+                <div class="wl-track" id="wishes-list" tabindex="0" aria-label="Lời chúc — vuốt ngang để xem"></div>
+            </div>
+
+            <div class="wl-nav">
+                <button type="button" class="wl-arrow" data-dir="-1" aria-label="Lời chúc trước">‹</button>
+                <p class="wl-count" id="wishes-count" aria-live="polite">Đang tải lời chúc…</p>
+                <button type="button" class="wl-arrow" data-dir="1" aria-label="Lời chúc sau">›</button>
+            </div>
+            <div class="wl-dots" id="wl-dots" aria-hidden="true"></div>
+
+            <a class="wishes-cta" href="#rsvp">✦ Gửi lời chúc của bạn</a>
+        </section>

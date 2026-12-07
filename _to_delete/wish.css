@@ -1,0 +1,296 @@
+/* =====================================================================
+   SỔ LỜI CHÚC "THƯ TAY" — thiệp giấy ngà vuốt ngang
+   Thiệp ở giữa đứng thẳng và sáng rõ, thiệp hai bên nghiêng nhẹ và mờ đi.
+   ===================================================================== */
+.wishes {
+  padding: calc(var(--u) * 16) 0 calc(var(--u) * 6);
+  text-align: center;
+  color: var(--cream-50);
+}
+
+.wishes-lead {
+  margin: 0;
+  padding: 0 calc(var(--u) * 6);
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: calc(var(--u) * 4.2);
+  color: rgb(255 255 255 / 85%);
+}
+
+.wl-stage {
+  position: relative;
+  margin-top: calc(var(--u) * 6);
+}
+
+/* vùng vuốt ngang, mỗi lần dừng đúng 1 thiệp ở giữa */
+.wl-track {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 8) 14% calc(var(--u) * 10);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wl-track::-webkit-scrollbar {
+  display: none;
+}
+
+.wl-track:focus-visible {
+  outline: none;
+}
+
+/* ---- 1 tấm thiệp ---- */
+.wl-card {
+  --rot: 0deg;
+  --k: 1; /* 1 = thiệp đang ở giữa, 0 = xa giữa (JS cập nhật khi vuốt) */
+  position: relative;
+  flex: 0 0 72%;
+  min-height: calc(var(--u) * 92);
+  padding: calc(var(--u) * 10) calc(var(--u) * 7) calc(var(--u) * 9);
+  scroll-snap-align: center;
+  text-align: left;
+  color: #2b2846;
+  border-radius: calc(var(--u) * 1.6);
+  background:
+    radial-gradient(circle at 18% 12%, rgb(255 255 255 / 70%), transparent 40%),
+    radial-gradient(rgb(166 124 46 / 7%) 1px, transparent 1.2px) 0 0 / 7px 7px,
+    linear-gradient(160deg, #fbf7ee, #efe5cf);
+  box-shadow: 0 18px 34px rgb(0 0 0 / 45%), 0 2px 0 rgb(255 255 255 / 60%) inset;
+  transform: rotate(calc(var(--rot) * (1 - var(--k)))) scale(calc(0.88 + 0.12 * var(--k)));
+  opacity: calc(0.45 + 0.55 * var(--k));
+  /* mép dưới răng cưa như tem thư */
+  -webkit-mask: radial-gradient(circle 5px at 50% 100%, transparent 96%, #000) 0 0 / 14px 100% repeat-x;
+  mask: radial-gradient(circle 5px at 50% 100%, transparent 96%, #000) 0 0 / 14px 100% repeat-x;
+  will-change: transform, opacity;
+}
+
+.wl-card:nth-child(odd) {
+  --rot: -4deg;
+}
+
+.wl-card:nth-child(even) {
+  --rot: 4deg;
+}
+
+/* khung chỉ vàng mảnh bên trong */
+.wl-card::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * 2.2);
+  border: 1px solid rgb(166 124 46 / 35%);
+  border-radius: calc(var(--u) * 1);
+  pointer-events: none;
+}
+
+/* dấu bưu điện tròn: nhà trai / nhà gái + ngày cưới */
+.wl-stamp {
+  position: absolute;
+  top: calc(var(--u) * 4.4);
+  right: calc(var(--u) * 4.4);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+  border: 1.5px solid rgb(74 66 140 / 45%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 calc(var(--u) * 0.8) #f6f0e2, 0 0 0 calc(var(--u) * 0.8 + 1px) rgb(74 66 140 / 30%);
+  color: rgb(74 66 140 / 65%);
+  transform: rotate(-14deg);
+}
+
+.wl-stamp b {
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 1.9);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wl-stamp i {
+  margin-top: calc(var(--u) * 0.6);
+  font-family: "Antonio", var(--font-body);
+  font-style: normal;
+  font-size: calc(var(--u) * 3);
+  letter-spacing: 0.06em;
+}
+
+/* dấu sáp vàng nhỏ ở mép trên */
+.wl-seal {
+  position: absolute;
+  top: calc(var(--u) * -3);
+  left: calc(var(--u) * 7);
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
+  background: radial-gradient(circle at 35% 30%, #fbe9b8, #dcb466 50%, #9a7029);
+  box-shadow: 0 3px 6px rgb(60 40 10 / 45%), inset 0 0 0 calc(var(--u) * 0.6) rgb(255 240 200 / 35%);
+  color: #7a5418;
+  font-size: calc(var(--u) * 3.6);
+  text-shadow: 0 1px 0 rgb(255 240 200 / 60%);
+}
+
+.wl-q {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: calc(var(--u) * 18);
+  line-height: 0.55;
+  color: #b8913f;
+}
+
+.wl-text {
+  max-height: calc(var(--u) * 50);
+  margin: calc(var(--u) * 3) 0 0;
+  overflow-y: auto;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: calc(var(--u) * 5);
+  line-height: 1.5;
+  color: #2b2846;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.wl-sign {
+  margin-top: calc(var(--u) * 5);
+  text-align: right;
+}
+
+.wl-name {
+  display: block;
+  font-family: "Corinthia", cursive;
+  font-size: calc(var(--u) * 10);
+  line-height: 1;
+  color: #1b2350;
+}
+
+.wl-time {
+  display: block;
+  margin-top: calc(var(--u) * 1);
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 2.2);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8a6d36;
+}
+
+/* chòm sao nhỏ ở góc dưới trái */
+.wl-const {
+  position: absolute;
+  left: calc(var(--u) * 5);
+  bottom: calc(var(--u) * 5);
+  width: calc(var(--u) * 16);
+  opacity: 0.55;
+}
+
+.wl-const path {
+  fill: none;
+  stroke: #b8913f;
+  stroke-width: 0.8;
+}
+
+.wl-const circle {
+  fill: #b8913f;
+}
+
+/* lời chúc vừa gửi */
+.wl-card.is-new::after {
+  content: "Mới";
+  position: absolute;
+  top: calc(var(--u) * 5);
+  left: calc(var(--u) * -1);
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 3) calc(var(--u) * 0.8) calc(var(--u) * 2.4);
+  border-radius: 0 999px 999px 0;
+  background: #1b2350;
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 2.2);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-100);
+}
+
+/* thiệp trống khi chưa có lời chúc */
+.wl-card.is-empty .wl-text {
+  font-size: calc(var(--u) * 4.6);
+  text-align: center;
+}
+
+/* ---- điều hướng ---- */
+.wl-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 5);
+  margin-top: calc(var(--u) * -2);
+}
+
+.wl-arrow {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+  padding: 0;
+  border: 1px solid rgb(243 226 179 / 45%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 4%);
+  font-size: calc(var(--u) * 6);
+  line-height: 1;
+  color: var(--gold-100);
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.wl-arrow:active {
+  background: rgb(243 226 179 / 18%);
+}
+
+.wl-count {
+  min-width: calc(var(--u) * 26);
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 2.6);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold-100);
+}
+
+.wl-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: calc(var(--u) * 4);
+}
+
+.wl-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 28%);
+  transition: width 0.3s, background-color 0.3s;
+}
+
+.wl-dots i.on {
+  width: 18px;
+  background: var(--gold-100);
+}
+
+.wishes-cta {
+  display: inline-block;
+  margin-top: calc(var(--u) * 7);
+  padding: calc(var(--u) * 2.6) calc(var(--u) * 6);
+  border: 1px solid rgb(243 226 179 / 60%);
+  border-radius: 999px;
+  font-size: calc(var(--u) * 2.6);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--gold-100);
+}
+

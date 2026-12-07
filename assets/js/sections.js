@@ -38,15 +38,117 @@
 
     document.documentElement.classList.add("is-locked");
     const btn = $("#op-open");
-    // nạp sẵn ảnh tinh vân cho hiệu ứng mở thiệp
-    const NEBULA = ["nebula-1", "nebula-2", "nebula-3"].map((n) => {
-      const im = new Image();
-      im.decoding = "async";
-      im.src = `./assets/img/${n}.webp`;
-      return im;
-    });
     let opened = false;
     let introTl = null;
+
+    /* ---------- dựng viền ren cho 2 cánh bên theo kích thước thật của cổng ---------- */
+    const SVGNS = "http://www.w3.org/2000/svg";
+    function buildLace() {
+      const W = op.clientWidth;
+      const H = op.clientHeight;
+      const top = { x: W * 0.14, y: -24 }; // mép cánh chạm cạnh trên
+      const tip = { x: W * 0.56, y: H * 0.5 }; // mũi cánh (vượt quá trục giữa 1 chút, nằm dưới dấu sáp)
+      const bot = { x: W * 0.14, y: H + 24 }; // mép cánh chạm cạnh dưới
+      const SCALLOP = Math.max(20, W * 0.062); // bề rộng 1 lá ren
+      const TIP_D = W * 0.085; // độ lớn lá ở mũi
+      const HOLE_IN = 6.5; // lỗ đục cách mép ren
+      const HOLE_GAP = 6.2; // khoảng cách giữa 2 lỗ
+      const pts = [];
+      const holes = [];
+      const inner = []; // đường chỉ nổi phía trong hàng lỗ
+
+      // thêm 1 cung tròn (lá ren) từ P tới Q, phình ra phía +x (ra ngoài cánh)
+      function lobe(P, Q, bulge) {
+        const C = { x: (P.x + Q.x) / 2, y: (P.y + Q.y) / 2 };
+        const r = Math.hypot(Q.x - P.x, Q.y - P.y) / 2;
+        const a0 = Math.atan2(P.y - C.y, P.x - C.x);
+        // chọn chiều quét sao cho điểm giữa cung nằm về phía "bulge"
+        const mid = a0 + Math.PI / 2;
+        const s = Math.cos(mid) * bulge.x + Math.sin(mid) * bulge.y > 0 ? 1 : -1;
+        const N = Math.max(8, Math.round(r / 2));
+        for (let i = 1; i <= N; i++) {
+          const a = a0 + s * Math.PI * (i / N);
+          pts.push({ x: C.x + Math.cos(a) * r, y: C.y + Math.sin(a) * r });
+        }
+        // lỗ đục trên cung đồng tâm phía trong
+        const rh = r - HOLE_IN;
+        if (rh > 2) {
+          const n = Math.max(2, Math.round((Math.PI * rh) / HOLE_GAP));
+          for (let i = 1; i < n; i++) {
+            const a = a0 + s * Math.PI * (i / n);
+            holes.push({ x: C.x + Math.cos(a) * rh, y: C.y + Math.sin(a) * rh });
+          }
+        }
+        const ri = r - HOLE_IN * 1.9;
+        if (ri > 2) {
+          for (let i = 0; i <= 10; i++) {
+            const a = a0 + s * Math.PI * (i / 10);
+            inner.push({ x: C.x + Math.cos(a) * ri, y: C.y + Math.sin(a) * ri });
+          }
+        }
+      }
+
+      // 1 cạnh thẳng A→B chia thành nhiều lá ren bằng nhau
+      function edge(A, B) {
+        const L = Math.hypot(B.x - A.x, B.y - A.y);
+        const n = Math.max(1, Math.round(L / SCALLOP));
+        const ux = (B.x - A.x) / L;
+        const uy = (B.y - A.y) / L;
+        // pháp tuyến hướng ra ngoài cánh (phía +x)
+        let nx = uy;
+        let ny = -ux;
+        if (nx < 0) {
+          nx = -nx;
+          ny = -ny;
+        }
+        for (let i = 0; i < n; i++) {
+          const P = { x: A.x + (B.x - A.x) * (i / n), y: A.y + (B.y - A.y) * (i / n) };
+          const Q = { x: A.x + (B.x - A.x) * ((i + 1) / n), y: A.y + (B.y - A.y) * ((i + 1) / n) };
+          lobe(P, Q, { x: nx, y: ny });
+        }
+      }
+
+      // điểm cắt 2 cạnh trước mũi để chừa chỗ cho 1 lá lớn ở mũi
+      const back = (from, d) => {
+        const L = Math.hypot(tip.x - from.x, tip.y - from.y);
+        return { x: tip.x + ((from.x - tip.x) / L) * d, y: tip.y + ((from.y - tip.y) / L) * d };
+      };
+      const t1 = back(top, TIP_D);
+      const t2 = back(bot, TIP_D);
+
+      pts.push(top);
+      edge(top, t1);
+      lobe(t1, t2, { x: 1, y: 0 }); // lá duy nhất ở mũi
+      edge(t2, bot);
+
+      const f = (n) => n.toFixed(1);
+      const rim = "M" + pts.map((p) => `${f(p.x)} ${f(p.y)}`).join(" L");
+      const shape = `${rim} L-40 ${f(H + 40)} L-40 -40 Z`;
+      const innerD = "M" + inner.map((p) => `${f(p.x)} ${f(p.y)}`).join(" L");
+
+      $$(".op-wing", op).forEach((wing) => {
+        wing.querySelector(".op-face").style.setProperty("--lace", `path("${shape}")`);
+        const svg = wing.querySelector(".op-lace");
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        svg.innerHTML = "";
+        const mk = (tag, attrs) => {
+          const el = document.createElementNS(SVGNS, tag);
+          Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+          svg.appendChild(el);
+          return el;
+        };
+        mk("path", { d: rim, class: "rim-shadow" });
+        mk("path", { d: rim, class: "rim-light" });
+        mk("path", { d: innerD, class: "rim-inner" });
+        // mỗi lỗ đục: gờ sáng lệch xuống dưới + lõm tối
+        holes.forEach((h) => {
+          mk("circle", { cx: f(h.x + 0.4), cy: f(h.y + 0.6), r: "1.75", class: "hole-lip" });
+          mk("circle", { cx: f(h.x), cy: f(h.y), r: "1.55", class: "hole" });
+        });
+      });
+    }
+    buildLace();
+    window.addEventListener("resize", () => op.isConnected && !opened && buildLace());
 
     function finish() {
       op.remove();
@@ -61,154 +163,25 @@
       playMusic();
       if (!hasGsap || reduce) {
         op.classList.add("is-open");
-        setTimeout(finish, 450);
+        setTimeout(finish, 1700);
         return;
       }
       if (introTl) introTl.kill();
       gsap.killTweensOf(".op-seal");
-      const page = $(".page");
       gsap
         .timeline({ onComplete: finish })
-        // dấu sáp nhấn xuống rồi bung ra
-        .to(".op-seal", { scale: 0.9, duration: 0.15, ease: "power1.in" })
-        .to(".op-seal", { scale: 1.35, opacity: 0, rotate: 25, duration: 0.5, ease: "power2.out" })
-        // 4 vạt tách ra 4 phía (như lúc đầu: trên lên, dưới xuống, trái sang trái, phải sang phải)
-        .to(".op-flap--t", { yPercent: -104, duration: 1.15, ease: "power3.inOut" }, 0.35)
-        .to(".op-flap--b", { yPercent: 104, duration: 1.15, ease: "power3.inOut" }, 0.35)
-        .to(".op-flap--l", { xPercent: -104, duration: 1.15, ease: "power3.inOut" }, 0.45)
-        .to(".op-flap--r", { xPercent: 104, duration: 1.15, ease: "power3.inOut" }, 0.45)
-        // bay xuyên qua tinh vân: mây sắc màu và bụi sao lướt qua như lạc vào chốn tiên cảnh
-        // (lớp tinh vân nằm SAU các vạt, chỉ bắt đầu bay khi vạt đã tách gần hết)
-        .add(() => fairyland(op), 1.05)
-        .to(".op-paper", { opacity: 0, duration: 0.8, ease: "power2.inOut" }, 1.2)
-        .to(op, { backgroundColor: "rgba(0,0,0,0)", duration: 0.9 }, 2.6)
-        // chữ hero bắt đầu chạy ngay khi thiệp đang hiện ra (không chờ màn mở biến mất hẳn)
-        .add(done, 2.75)
-        // thiệp chính hiện ra từ trong sương sáng, thu nhẹ về đúng chỗ
-        .fromTo(
-          page,
-          { scale: 1.12, opacity: 0, filter: "blur(14px) brightness(1.5)", transformOrigin: "50% 50vh" },
-          { scale: 1, opacity: 1, filter: "blur(0px) brightness(1)", duration: 1.8, ease: "expo.out", clearProps: "transform,filter,opacity" },
-          2.35,
-        );
-    }
-
-    /* CHỐN TIÊN CẢNH: "máy quay" bay về phía trước xuyên qua các đám tinh vân (ảnh nebula-1..3.webp)
-       và bụi sao; mây lớn dần, lướt qua hai bên rồi tan, cuối cùng là một luồng sáng dịu mở ra thiệp. */
-    function fairyland(host) {
-      const cv = $(".op-swirl", host);
-      if (!cv) return;
-      const ctx = cv.getContext("2d");
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const W = cv.clientWidth;
-      const H = cv.clientHeight;
-      cv.width = W * dpr;
-      cv.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const cx = W / 2;
-      const cy = H * 0.52;
-      const rnd = (a, b) => a + Math.random() * (b - a);
-
-      const starImg = (() => {
-        const c = document.createElement("canvas");
-        c.width = c.height = 32;
-        const g = c.getContext("2d");
-        const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-        gr.addColorStop(0, "rgba(255,255,255,1)");
-        gr.addColorStop(0.2, "rgba(240,235,255,0.8)");
-        gr.addColorStop(0.5, "rgba(220,210,255,0.15)");
-        gr.addColorStop(1, "rgba(220,210,255,0)");
-        g.fillStyle = gr;
-        g.fillRect(0, 0, 32, 32);
-        return c;
-      })();
-
-      // vật thể trong không gian 3D: x, y (đơn vị màn hình), z (độ sâu, nhỏ = gần)
-      const F = Math.min(W, H) * 0.9; // tiêu cự
-      // các lớp tinh vân (ảnh thật, nạp sẵn từ lúc hiện cổng) đặt ở nhiều độ sâu khác nhau
-      const clouds = [];
-      for (let i = 0; i < 9; i++) {
-        const ang = rnd(0, Math.PI * 2);
-        const rad = i < 2 ? rnd(0, 0.15) * W : rnd(0.2, 0.75) * W;
-        clouds.push({
-          x: Math.cos(ang) * rad,
-          y: Math.sin(ang) * rad * 1.3,
-          z: 1.1 + i * 0.62 + rnd(-0.2, 0.2),
-          size: rnd(1.6, 2.4) * W,
-          img: NEBULA[i % NEBULA.length],
-          rot: rnd(0, Math.PI * 2),
-          spin: rnd(-0.25, 0.25),
-        });
-      }
-      const dust = [];
-      for (let i = 0; i < 260; i++) {
-        const ang = rnd(0, Math.PI * 2);
-        const rad = Math.pow(Math.random(), 0.6) * W * 1.3;
-        dust.push({ x: Math.cos(ang) * rad, y: Math.sin(ang) * rad, z: rnd(0.4, 6), s: rnd(1.5, 4), gold: Math.random() < 0.25 });
-      }
-
-      const st = { p: 0 };
-      gsap.to(st, {
-        p: 1,
-        duration: 2.7,
-        ease: "power1.inOut",
-        onUpdate() {
-          const p = st.p;
-          const travel = p * 5.2; // quãng đường "máy quay" đã bay
-          ctx.clearRect(0, 0, W, H);
-
-          // tinh vân: càng gần càng to, lướt ra ngoài rồi tan (pha sáng kiểu "screen" cho giống khí phát quang)
-          ctx.globalCompositeOperation = "screen";
-          for (const c of clouds) {
-            const z = c.z - travel;
-            if (z <= 0.15 || !c.img.complete || !c.img.naturalWidth) continue;
-            const k = F / (z * F * 0.35);
-            const x = cx + (c.x * k) / 2.2;
-            const y = cy + (c.y * k) / 2.2;
-            const s = c.size * k * 0.35;
-            const near = z < 1.1 ? Math.pow(z / 1.1, 1.5) : 1; // tan khi lướt qua sát mắt
-            const far = Math.min(1, (7 - z) / 2.2); // hiện dần từ xa
-            ctx.globalAlpha = Math.max(0, near * far);
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(c.rot + p * c.spin);
-            ctx.drawImage(c.img, -s / 2, -s / 2, s, s);
-            ctx.restore();
-          }
-
-          // bụi sao: lao về phía người xem (cộng sáng cho lấp lánh)
-          ctx.globalCompositeOperation = "lighter";
-          for (const d of dust) {
-            let z = d.z - travel * 0.9;
-            while (z <= 0.08) z += 6; // sao bay qua thì quay lại phía xa
-            const k = 1 / z;
-            const x = cx + d.x * k * 0.55;
-            const y = cy + d.y * k * 0.55;
-            if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
-            const size = Math.min(14, d.s * k * 1.4);
-            const a = Math.min(1, (6 - z) / 2) * (0.5 + 0.5 * Math.min(1, k));
-            ctx.globalAlpha = a * (p < 0.85 ? 1 : (1 - p) / 0.15);
-            ctx.drawImage(starImg, x - size, y - size, size * 2, size * 2);
-            if (d.gold) {
-              ctx.globalAlpha *= 0.5;
-              ctx.drawImage(starImg, x - size * 0.5, y - size * 0.5, size, size);
-            }
-          }
-
-          // luồng sáng dịu ở cuối đường bay (cửa vào chốn tiên)
-          const bloom = Math.max(0, Math.sin(Math.min(1, Math.max(0, (p - 0.45) / 0.55)) * Math.PI));
-          if (bloom > 0) {
-            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * (0.3 + p * 0.7));
-            g.addColorStop(0, `rgba(255,248,235,${0.45 * bloom})`);
-            g.addColorStop(0.35, `rgba(225,210,255,${0.18 * bloom})`);
-            g.addColorStop(1, "rgba(200,190,255,0)");
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = g;
-            ctx.fillRect(0, 0, W, H);
-          }
-          ctx.globalCompositeOperation = "source-over";
-        },
-      });
+        // chữ trên cổng tan đi, dấu sáp nhấn xuống rồi mờ dần
+        .to(".op-head, .op-foot", { opacity: 0, duration: 0.6, ease: "power1.out" }, 0)
+        .to(".op-seal", { scale: 0.9, duration: 0.18, ease: "power1.in" }, 0)
+        .to(".op-seal", { scale: 1.2, opacity: 0, duration: 0.7, ease: "power2.out" }, 0.18)
+        // 4 cánh TỪ TỪ mở ra 4 phía: khe hở ở giữa rộng dần, thiệp hiện ra qua khe
+        .to(".op-wing--l", { xPercent: -62, duration: 3.2, ease: "power2.inOut" }, 0.45)
+        .to(".op-wing--r", { xPercent: 62, duration: 3.2, ease: "power2.inOut" }, 0.45)
+        .to(".op-flap--t", { yPercent: -102, duration: 3.0, ease: "power2.inOut" }, 0.9)
+        .to(".op-flap--b", { yPercent: 102, duration: 3.0, ease: "power2.inOut" }, 0.9)
+        // chữ hero bắt đầu khi khe hở đã đủ rộng để nhìn thấy
+        .add(done, 1.9)
+        .to(op, { opacity: 0, duration: 0.5 }, 3.5);
     }
 
     btn.addEventListener("click", open);
@@ -216,14 +189,14 @@
     if (hasGsap && !reduce) {
       introTl = gsap
         .timeline({ delay: 0.1 })
-        .from(".op-flap--l", { xPercent: -25, opacity: 0, duration: 1, ease: "power3.out" })
-        .from(".op-flap--r", { xPercent: 25, opacity: 0, duration: 1, ease: "power3.out" }, 0)
-        .from(".op-flap--b", { yPercent: 25, opacity: 0, duration: 1, ease: "power3.out" }, 0.15)
-        .from(".op-flap--t", { yPercent: -25, opacity: 0, duration: 1, ease: "power3.out" }, 0.3)
-        .from(".op-seal", { scale: 0.4, opacity: 0, rotate: -30, duration: 0.9, ease: "back.out(1.8)" }, 0.6)
-        .from(".op-kicker, .op-names, .op-date, .op-guest, .op-hint", { opacity: 0, y: 14, duration: 0.8, stagger: 0.1, ease: "power2.out" }, 0.8)
+        .from(".op-flap--t", { yPercent: -20, opacity: 0, duration: 1, ease: "power3.out" })
+        .from(".op-flap--b", { yPercent: 20, opacity: 0, duration: 1, ease: "power3.out" }, 0)
+        .from(".op-wing--l", { xPercent: -18, opacity: 0, duration: 1.1, ease: "power3.out" }, 0.2)
+        .from(".op-wing--r", { xPercent: 18, opacity: 0, duration: 1.1, ease: "power3.out" }, 0.2)
+        .from(".op-seal", { scale: 0.4, opacity: 0, rotate: -30, duration: 0.9, ease: "back.out(1.8)" }, 0.7)
+        .from(".op-kicker, .op-names, .op-date, .op-guest, .op-hint", { opacity: 0, y: 14, duration: 0.8, stagger: 0.1, ease: "power2.out" }, 0.9)
         // dấu sáp "thở" nhẹ mời chạm
-        .to(".op-seal", { scale: 1.05, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: -1 }, 1.6);
+        .to(".op-seal", { scale: 1.05, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: -1 }, 1.7);
     }
   }
 
@@ -345,6 +318,7 @@
       try {
         await fetch(endpoint, { method: "POST", mode: "no-cors", body: new URLSearchParams(payload) });
         status.textContent = "";
+        if (payload.message) wishUI.add({ name: payload.name, message: payload.message, side: payload.side });
         form.reset();
         extra.classList.remove("is-off");
         $$("select", extra).forEach((s) => (s.disabled = false));
@@ -444,12 +418,191 @@
     }
   }
 
+
+  /* ==================================================================
+     5. SỔ LỜI CHÚC "THƯ TAY" — đọc lời chúc từ Google Sheet (GET rsvp.endpoint?action=wishes)
+        Apps Script cần có hàm doGet trả về JSON (dán đoạn mã trong file apps-script-doGet.gs ở thư mục thiệp).
+        Chấp nhận nhiều dạng dữ liệu: [{...}] hoặc {data:[...]} hoặc {wishes:[...]};
+        tên cột linh hoạt: name/ten/Tên…, message/loichuc/Lời chúc…, time/timestamp/Thời gian…
+     ================================================================== */
+  const wishUI = { add: () => {} };
+
+  function setupWishes(data) {
+    const track = $("#wishes-list");
+    if (!track) return;
+    const countEl = $("#wishes-count");
+    const dotsEl = $("#wl-dots");
+    const endpoint = data && data.rsvp && data.rsvp.endpoint;
+    const dateTag = data && data.event && data.event.day ? `${data.event.day}·${data.event.monthNum}` : "";
+    let total = 0;
+    let index = 0;
+
+    const pickKey = (o, words) => {
+      const k = Object.keys(o).find((key) => {
+        const n = key.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+        return words.some((w) => n.includes(w));
+      });
+      return k ? o[k] : "";
+    };
+    const norm = (o) => ({
+      name: String(pickKey(o, ["name", "ten", "ho ten"]) || "").trim(),
+      message: String(pickKey(o, ["message", "loi chuc", "loichuc", "chuc", "wish"]) || "").trim(),
+      side: String(pickKey(o, ["side", "khach cua", "ben"]) || "").trim(),
+      time: pickKey(o, ["time", "timestamp", "thoi gian", "ngay"]),
+    });
+    const ago = (t) => {
+      const d = new Date(t);
+      if (!t || isNaN(d)) return "";
+      const s = (Date.now() - d) / 1000;
+      if (s < 60) return "vừa xong";
+      if (s < 3600) return Math.floor(s / 60) + " phút trước";
+      if (s < 86400) return Math.floor(s / 3600) + " giờ trước";
+      if (s < 86400 * 30) return Math.floor(s / 86400) + " ngày trước";
+      return d.toLocaleDateString("vi-VN");
+    };
+    // vài chòm sao nhỏ trang trí góc thiệp (luân phiên)
+    const CONST = [
+      '<path d="M4 30 L16 18 L30 24 L44 8 L58 14"/><circle cx="4" cy="30" r="1.6"/><circle cx="16" cy="18" r="1.8"/><circle cx="30" cy="24" r="1.4"/><circle cx="44" cy="8" r="2.2"/><circle cx="58" cy="14" r="1.4"/>',
+      '<path d="M6 10 L20 22 L34 16 L50 28 M20 22 L18 34"/><circle cx="6" cy="10" r="1.6"/><circle cx="20" cy="22" r="2"/><circle cx="34" cy="16" r="1.5"/><circle cx="50" cy="28" r="1.8"/><circle cx="18" cy="34" r="1.3"/>',
+      '<path d="M30 4 L13 14 L8 28 L30 36 L52 28 L47 14 Z"/><circle cx="30" cy="4" r="1.6"/><circle cx="13" cy="14" r="1.4"/><circle cx="8" cy="28" r="1.4"/><circle cx="30" cy="36" r="2.2"/><circle cx="52" cy="28" r="1.4"/><circle cx="47" cy="14" r="1.4"/>',
+    ];
+    let n = 0;
+    const cardHTML = (w, isNew) => {
+      const side = w.side ? w.side.replace(/^Nhà\s*/i, "Nhà ") : "Thân gửi";
+      const c = CONST[n++ % CONST.length];
+      return `<article class="wl-card${isNew ? " is-new" : ""}">
+          <span class="wl-seal" aria-hidden="true">✦</span>
+          <span class="wl-stamp" aria-hidden="true"><b>${esc(side)}</b>${dateTag ? `<i>${esc(dateTag)}</i>` : ""}</span>
+          <p class="wl-q" aria-hidden="true">“</p>
+          <p class="wl-text">${esc(w.message)}</p>
+          <div class="wl-sign"><span class="wl-name">${esc(w.name)}</span><span class="wl-time">${esc(ago(w.time) || side)}</span></div>
+          <svg class="wl-const" viewBox="0 0 62 40" aria-hidden="true">${c}</svg>
+        </article>`;
+    };
+    const emptyHTML = `<article class="wl-card is-empty"><span class="wl-seal" aria-hidden="true">✦</span>
+        <p class="wl-q" aria-hidden="true">“</p><p class="wl-text">Chưa có lời chúc nào.<br>Hãy là người đầu tiên gửi đến chúng mình nhé!</p></article>`;
+
+    const cards = () => [...track.children];
+
+    // thiệp ở giữa đứng thẳng, thiệp hai bên nghiêng + mờ (cập nhật theo vị trí vuốt)
+    let raf = 0;
+    function updateCards() {
+      raf = 0;
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0;
+      let bestD = Infinity;
+      cards().forEach((el, i) => {
+        const c = el.offsetLeft + el.offsetWidth / 2;
+        const d = Math.abs(c - mid);
+        const k = Math.max(0, 1 - d / el.offsetWidth);
+        el.style.setProperty("--k", k.toFixed(3));
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      });
+      if (best !== index) {
+        index = best;
+        renderNav();
+      }
+    }
+    track.addEventListener("scroll", () => {
+      if (!raf) raf = requestAnimationFrame(updateCards);
+    }, { passive: true });
+    window.addEventListener("resize", () => requestAnimationFrame(updateCards));
+
+    function renderNav() {
+      countEl.textContent = total ? `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}` : "Lời chúc";
+      const N = Math.min(total, 7);
+      // tối đa 7 chấm; chấm sáng là vị trí tương đối
+      const on = total ? Math.round((index / Math.max(1, total - 1)) * (N - 1)) : 0;
+      dotsEl.innerHTML = Array.from({ length: N }, (_, i) => `<i${i === on ? ' class="on"' : ""}></i>`).join("");
+    }
+
+    function go(i, smooth = true) {
+      const list = cards();
+      if (!list.length) return;
+      index = (i + list.length) % list.length;
+      const el = list[index];
+      track.scrollTo({ left: el.offsetLeft - (track.clientWidth - el.offsetWidth) / 2, behavior: smooth ? "smooth" : "auto" });
+      renderNav();
+    }
+    $$(".wl-arrow").forEach((b) => b.addEventListener("click", () => {
+      pause();
+      go(index + Number(b.dataset.dir));
+    }));
+
+    // tự chuyển thiệp mỗi 5,5 giây khi đang nhìn thấy; khách chạm/vuốt thì nghỉ 10 giây
+    let timer = 0;
+    let idle = 0;
+    let visible = false;
+    const tick = () => {
+      if (visible && total > 1 && Date.now() > idle) go(index + 1);
+    };
+    const pause = () => (idle = Date.now() + 10000);
+    ["pointerdown", "touchstart", "wheel", "focusin"].forEach((ev) => track.addEventListener(ev, pause, { passive: true }));
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.4 }).observe(track);
+    if (!reduce) timer = setInterval(tick, 5500);
+
+    function render(items) {
+      const ws = items.map(norm).filter((w) => w.name && w.message);
+      ws.sort((a, b) => (new Date(b.time) || 0) - (new Date(a.time) || 0));
+      total = ws.length;
+      track.innerHTML = total ? ws.map((w) => cardHTML(w, false)).join("") : emptyHTML;
+      index = 0;
+      renderNav();
+      requestAnimationFrame(() => {
+        go(0, false);
+        updateCards();
+      });
+      if (hasGsap && !reduce && window.ScrollTrigger) {
+        gsap.from(cards().slice(0, 3), {
+          opacity: 0, y: 40, rotate: (i) => (i % 2 ? 8 : -8), duration: 0.9, stagger: 0.12, ease: "back.out(1.4)",
+          clearProps: "opacity,transform",
+          scrollTrigger: { trigger: track, start: "top 82%", once: true },
+        });
+      }
+    }
+
+    // thêm ngay lời chúc khách vừa gửi lên đầu và lật tới thiệp đó
+    wishUI.add = (w) => {
+      if (!w.name || !w.message) return;
+      if (!total) track.innerHTML = "";
+      total++;
+      track.insertAdjacentHTML("afterbegin", cardHTML({ ...w, time: new Date().toISOString() }, true));
+      requestAnimationFrame(() => {
+        go(0, false);
+        updateCards();
+        if (hasGsap && !reduce) gsap.from(track.firstElementChild, { y: -60, rotate: -12, opacity: 0, duration: 0.9, ease: "back.out(1.6)", clearProps: "opacity,transform" });
+      });
+      pause();
+    };
+
+    if (!endpoint) {
+      console.error("[wishes] Thiếu rsvp.endpoint trong wedding.json");
+      render([]);
+      return;
+    }
+    const url = endpoint + (endpoint.includes("?") ? "&" : "?") + "action=wishes";
+    fetch(url)
+      .then((r) => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then((j) => render(Array.isArray(j) ? j : j.data || j.wishes || j.rows || []))
+      .catch((err) => {
+        console.error("[wishes] Không đọc được lời chúc từ Google Sheet:", err);
+        render([]);
+      });
+  }
+
   (async function init() {
     const data = await (window.weddingReady || Promise.resolve(null));
     setupMusic();
     setupOpener(data);
     setupRsvp(data);
     setupGift(data);
+    setupWishes(data);
     (window.openerReady || Promise.resolve()).then(scrollFx);
   })();
 })();
